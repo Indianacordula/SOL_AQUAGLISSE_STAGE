@@ -1,0 +1,10 @@
+﻿CREATE TABLE [dbo].[RefreshToken]
+(
+	[Token] NVARCHAR(255) PRIMARY KEY NOT NULL,
+	[CreateDate] DateTime NOT NULL,
+	[Expires] DateTime NOT NULL,
+	[Enabled] BIT NOT NULL,
+	[Id_user] UNIQUEIDENTIFIER, 
+    CONSTRAINT [FK_RefreshToken_UTILISATEUR] FOREIGN KEY ([Id_user]) REFERENCES [UTILISATEUR]([Guid]) ON DELETE CASCADE
+
+)

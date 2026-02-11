@@ -1,0 +1,547 @@
+﻿
+.hero-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.hero-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    z-index: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.45); /* assombrit légèrement */
+    z-index: 2;
+}
+
+.hero-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+    z-index: 3;
+    padding: 20px;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.hero-text {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+}
+
+.hero-button {
+    padding: 12px 28px;
+    font-size: 1.2rem;
+    border: 2px solid white;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border-radius: 8px;
+    backdrop-filter: blur(4px);
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+    .hero-button:hover {
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-text {
+        font-size: 1rem;
+    }
+}
+
+/* SECTION LOCATION */
+.location-section {
+    padding: 60px 20px;
+    background: #0d1b2a; /* bleu marine sombre */
+    color: white;
+}
+
+.location-title {
+    text-align: center;
+    font-size: 2.8rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.location-warning {
+    text-align: center;
+    color: #ff4d4d;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+/* CONTAINER DES BATEAUX */
+.boats-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+/* CARTE BATEAU */
+.boat-card {
+    background: #1b263b;
+    width: 45%;
+    min-width: 300px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+    .boat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+    }
+
+/* IMAGE + CAPACITÉ */
+.boat-img-wrapper {
+    position: relative;
+}
+
+.boat-img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+}
+
+.boat-capacity {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.65);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+.boat-capaciti {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(0,0,0,0.65);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* INFO */
+.boat-info {
+    padding: 22px;
+}
+
+.boat-name {
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+    color: #e0e6ed;
+}
+
+.boat-desc {
+    font-size: 1rem;
+    margin-bottom: 20px;
+    color: #c9d1d9;
+}
+
+/* FORMULES */
+/* TITRE FORMULES */
+.formule-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #e0e6ed;
+}
+
+/* FORMULES */
+.formule {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    background: #24344d;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    align-items: center;
+    color: #dce3ea;
+    gap: 10px;
+}
+
+.formule-duration {
+    font-weight: bold;
+}
+
+.formule-price {
+    font-weight: bold;
+    color: #4da6ff;
+}
+
+.formule-carburant {
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.1);
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+/* LÉGENDE CARBURANT */
+.carburant-legend {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #9fb3c8;
+    font-style: italic;
+}
+
+
+/* BOUTON RESERVATION */
+.reserve-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #0077ff;
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+    .reserve-btn:hover {
+        background: #3399ff;
+    }
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 768px) {
+    .boat-card {
+        width: 100%;
+    }
+
+    .boat-img {
+        height: 180px;
+    }
+}
+
+/* SECTION ANIMAUX */
+.animals-section {
+    padding: 60px 20px;
+    background: #0a1624; /* encore plus profond que la section location */
+    color: white;
+    text-align: center;
+}
+
+/* PARALLAX POUR LA SECTION ANIMAUX & PAYSAGES */
+.parallax-title {
+    position: relative;
+    background-image: url("/images/paralax.jpg"); /* Image de fond pour le titre */
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    height: 200px; /* Hauteur spécifique au titre */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 50px; /* Espace après le titre */
+}
+
+/* Parallax content */
+.parallax-content {
+    position: relative;
+    z-index: 1; /* Le texte reste visible au-dessus de l'image */
+    font-family: 'Anton SC', sans-serif; /* Application de la police */
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 5rem;
+}
+
+.parallax-title::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3); /* Ombre pour augmenter le contraste */
+    z-index: 0;
+}
+
+.animals-intro {
+    font-size: 1.2rem;
+    max-width: 800px;
+    margin: 0 auto 50px auto;
+    color: #d0d8e2;
+    line-height: 1.6;
+}
+
+/* CONTAINER */
+.animals-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+/* CARTE ANIMAUX */
+.animal-card {
+    width: 30%;
+    min-width: 280px;
+    background: #132238;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+    .animal-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+    }
+
+/* IMAGE + OVERLAY */
+.animal-img-wrapper {
+    position: relative;
+}
+
+.animal-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.animal-overlay {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    text-align: left;
+}
+
+.animal-name {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: white;
+}
+
+/* DESCRIPTION */
+.animal-desc {
+    padding: 20px;
+    font-size: 1rem;
+    color: #c9d1d9;
+    line-height: 1.5;
+}
+
+/* SECTION PARTENAIRES */
+.partners-section {
+    padding: 80px 20px;
+    background: #0d1b2a;
+    text-align: center;
+}
+
+.partners-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+}
+
+.partners-subtitle {
+    font-size: 1.1rem;
+    color: #cccccc;
+    margin-bottom: 40px;
+}
+
+/* BOX VIDEO */
+.bouee-video-box {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 25px;
+    max-width: 1000px;
+    margin: 0 auto 50px auto; /* espace sous la vidéo */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.bouee-video {
+    width: 100%;
+    max-height: 500px;
+    border-radius: 15px;
+    outline: none;
+}
+
+
+/* BOX SEMI-TRANSPARENTE */
+.partners-box {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 25px 40px;
+    max-width: 1300px;
+    margin: 0 auto;
+    overflow-x: auto;
+}
+
+/* FLEX DES LOGOS */
+.partners-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    flex-wrap: nowrap;
+}
+
+/* LOGOS PLUS GRANDS */
+.partner-logo {
+    height: 110px;
+    width: auto;
+    object-fit: contain;
+    filter: grayscale(30%);
+    opacity: 0.9;
+    transition: transform 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+}
+
+    .partner-logo:hover {
+        transform: scale(1.15);
+        filter: grayscale(0%);
+        opacity: 1;
+    }
+
+/* Mobile */
+@media (max-width: 768px) {
+    .partner-logo {
+        height: 80px;
+    }
+
+    .partners-container {
+        gap: 30px;
+    }
+}
+
+
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .animal-card {
+        width: 100%;
+    }
+
+    .animal-img {
+        height: 180px;
+    }
+}
+
+@media (max-width: 768px) {
+    .parallax-title {
+        height: 140px; /* plus petit pour mobile */
+    }
+
+    .parallax-content {
+        font-size: 2.2rem; /* taille adaptée mobile */
+        padding: 5px 10px;
+    }
+}
+
+/* SECTION CARTE */
+.map-section {
+    padding: 80px 20px;
+    background: #0a1624;
+    text-align: center;
+    color: white;
+}
+
+.map-title {
+    font-size: 2.6rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.map-subtitle {
+    font-size: 1.1rem;
+    color: #cccccc;
+    margin-bottom: 40px;
+}
+
+/* CONTAINER MAP */
+.map-container {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* GOOGLE MAP */
+.google-map {
+    width: 100%;
+    height: 450px;
+    border: none;
+}
+
+/* BOUTON ITINERAIRE */
+.map-direction-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: bold;
+    background: #0077ff;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    transition: 0.3s ease;
+}
+
+    .map-direction-btn:hover {
+        background: #3399ff;
+        transform: scale(1.05);
+    }
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .google-map {
+        height: 300px;
+    }
+
+    .map-direction-btn {
+        bottom: 15px;
+        right: 15px;
+        padding: 12px 18px;
+        font-size: 0.9rem;
+    }
+}

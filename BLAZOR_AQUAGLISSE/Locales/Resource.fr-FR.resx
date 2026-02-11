@@ -1,0 +1,360 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Animals_Bulls_Desc" xml:space="preserve">
+    <value>Découvrez les emblématiques taureaux camarguais, libres et majestueux, dans un décor naturel préservé.</value>
+  </data>
+  <data name="Animals_Bulls_Title" xml:space="preserve">
+    <value>Taureaux Sauvages du Petit Rhône</value>
+  </data>
+  <data name="Animals_Dolphins_Desc" xml:space="preserve">
+    <value>Observez ces magnifiques créatures dans leur habitat naturel. Un moment magique et inoubliable en pleine mer.</value>
+  </data>
+  <data name="Animals_Dolphins_Title" xml:space="preserve">
+    <value>Rencontre avec les Dauphins</value>
+  </data>
+  <data name="Animals_Intro" xml:space="preserve">
+    <value>Venez découvrir les dauphins et également les taureaux sauvages le long du Petit Rhône. Une expérience unique au cœur de la nature, entre faune exceptionnelle et paysages à couper le souffle.</value>
+  </data>
+  <data name="Animals_Landscapes_Desc" xml:space="preserve">
+    <value>Entre eau, roseaux et lumière dorée, laissez-vous porter par la beauté sauvage des paysages camarguais.</value>
+  </data>
+  <data name="Animals_Landscapes_Title" xml:space="preserve">
+    <value>Paysages du Petit Rhône</value>
+  </data>
+  <data name="Animals_Title" xml:space="preserve">
+    <value>Animaux &amp; Paysages</value>
+  </data>
+  <data name="email_not_exists" xml:space="preserve">
+    <value>Cette adresse e-mail n’existe pas</value>
+  </data>
+  <data name="ForgotPassword_Cancel_Button" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="ForgotPassword_Email_Placeholder" xml:space="preserve">
+    <value>Votre email</value>
+  </data>
+  <data name="ForgotPassword_Link" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="ForgotPassword_Send_Button" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="ForgotPassword_Title" xml:space="preserve">
+    <value>Réinitialisation du mot de passe</value>
+  </data>
+  <data name="Home_Hero_Text" xml:space="preserve">
+    <value>Louez votre bateau en quelques clics et naviguez au cœur des paysages authentiques de Camargue. </value>
+  </data>
+  <data name="Home_Hero_Title" xml:space="preserve">
+    <value>Bienvenue sur Aquaglisse </value>
+  </data>
+  <data name="Location_Boat_Desc" xml:space="preserve">
+    <value>Idéal pour une sortie en mer en famille ou entre amis. </value>
+  </data>
+  <data name="Location_Carburant_Inclus" xml:space="preserve">
+    <value>Carburant inclus</value>
+  </data>
+  <data name="Location_Carburant_Legend" xml:space="preserve">
+    <value>* Le carburant est inclus uniquement dans la formule 2h. Pour les autres formules, le carburant est facturé selon la consommation.</value>
+  </data>
+  <data name="Location_Carburant_Payant" xml:space="preserve">
+    <value>Carburant payant</value>
+  </data>
+  <data name="Location_Formules_Title" xml:space="preserve">
+    <value>Formules disponibles </value>
+  </data>
+  <data name="Location_Reserve_Button" xml:space="preserve">
+    <value>Demande de réservation</value>
+  </data>
+  <data name="Location_Title" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Location_Warning" xml:space="preserve">
+    <value>⚠️ Un permis côtier est obligatoire pour louer nos bateaux. </value>
+  </data>
+  <data name="Login_Error_Invalid" xml:space="preserve">
+    <value>Le nom d’utilisateur ou le mot de passe est incorrect</value>
+  </data>
+  <data name="Login_NoAccount" xml:space="preserve">
+    <value>Pas de compte ? Inscrivez-vous</value>
+  </data>
+  <data name="Login_Password_Label" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="Login_Register_Link" xml:space="preserve">
+    <value>Inscription</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Map_Subtitle" xml:space="preserve">
+    <value>Découvrez comment nous rejoindre sur le site.</value>
+  </data>
+  <data name="Map_Title" xml:space="preserve">
+    <value>Nous trouver</value>
+  </data>
+  <data name="Nav_Accueil" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="Nav_BoueeParty" xml:space="preserve">
+    <value>Bouée Party</value>
+  </data>
+  <data name="Nav_Compte" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Nav_Connexion" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="Nav_Deconnexion" xml:space="preserve">
+    <value>Déconnexion</value>
+  </data>
+  <data name="Nav_Langue" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Nav_NosBateaux" xml:space="preserve">
+    <value>Nos Bateaux</value>
+  </data>
+  <data name="Nav_QuoiFaire" xml:space="preserve">
+    <value>Quoi faire ?</value>
+  </data>
+  <data name="Partners_Subtitle" xml:space="preserve">
+    <value>Découvrez nos partenaires officiels qui contribuent à rendre votre expérience inoubliable.</value>
+  </data>
+  <data name="Partners_Title" xml:space="preserve">
+    <value>Bouée Party &amp; Partenaires</value>
+  </data>
+  <data name="Register_Benefit_1" xml:space="preserve">
+    <value>Suivi de vos réservations</value>
+  </data>
+  <data name="Register_Benefit_2" xml:space="preserve">
+    <value>Historique de vos sorties</value>
+  </data>
+  <data name="Register_Benefit_3" xml:space="preserve">
+    <value>Accès rapide à vos informations</value>
+  </data>
+  <data name="Register_Required_Fields" xml:space="preserve">
+    <value>Les champs avec (*) sont obligatoires</value>
+  </data>
+  <data name="Register_Subtitle" xml:space="preserve">
+    <value>Rejoignez Aquaglisse et gérez vos réservations en toute simplicité.</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Créer un compte</value>
+  </data>
+  <data name="Register_Username_Label" xml:space="preserve">
+    <value>Nom d'utilisateur</value>
+  </data>
+  <data name="reset_email_sent" xml:space="preserve">
+    <value>L’e-mail de réinitialisation a bien été envoyé</value>
+  </data>
+  <data name="Register_Email_Placeholder" xml:space="preserve">
+    <value>Votre email</value>
+  </data>
+  <data name="Register_ConfirmPassword_Label" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Register_ConfirmPassword_Placeholder" xml:space="preserve">
+    <value>Confirmez le mot de passe</value>
+  </data>
+  <data name="Register_LastName_Label" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Register_LastName_Placeholder" xml:space="preserve">
+    <value>Votre nom</value>
+  </data>
+  <data name="Register_FirstName_Label" xml:space="preserve">
+    <value>Prénom</value>
+  </data>
+  <data name="Register_FirstName_Placeholder" xml:space="preserve">
+    <value>Votre prénom</value>
+  </data>
+  <data name="Register_Phone_Label" xml:space="preserve">
+    <value>Numéro de téléphone</value>
+  </data>
+  <data name="Register_DriverLicense_Label" xml:space="preserve">
+    <value>Photos du permis</value>
+  </data>
+  <data name="Register_DriverLicense_Hint" xml:space="preserve">
+    <value>Formats acceptés : JPG, PNG, WebP</value>
+  </data>
+  <data name="Register_Submit_Button" xml:space="preserve">
+    <value>Créer mon compte</value>
+  </data>
+  <data name="Register_AlreadyAccount" xml:space="preserve">
+    <value>Déjà un compte ? Se connecter</value>
+  </data>
+  <data name="Register_Error" xml:space="preserve">
+    <value>Problème d'inscription vérifiez vos informations</value>
+  </data>
+  <data name="Reservation_Loading" xml:space="preserve">
+    <value>Chargement...</value>
+  </data>
+  <data name="Reservation_Recap_Title" xml:space="preserve">
+    <value>Récapitulatif</value>
+  </data>
+  <data name="Reservation_Boat_Label" xml:space="preserve">
+    <value>Bateau</value>
+  </data>
+  <data name="Reservation_Formula_Label" xml:space="preserve">
+    <value>Formule</value>
+  </data>
+  <data name="Reservation_Price_Label" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="Reservation_Slot_Label" xml:space="preserve">
+    <value>Créneau</value>
+  </data>
+  <data name="Reservation_Title" xml:space="preserve">
+    <value>Demande de réservation</value>
+  </data>
+  <data name="Reservation_Select_Placeholder" xml:space="preserve">
+    <value>Choisir</value>
+  </data>
+  <data name="Reservation_Date_Section" xml:space="preserve">
+    <value>Date de réservation</value>
+  </data>
+  <data name="Reservation_Date_Hint" xml:space="preserve">
+    <value>Réservations ouvertes du 15 mai au 30 septembre</value>
+  </data>
+  <data name="Reservation_Slots_Section" xml:space="preserve">
+    <value>Créneaux disponibles</value>
+  </data>
+  <data name="Reservation_No_Slot" xml:space="preserve">
+    <value>Aucun créneau disponible pour cette date.</value>
+  </data>
+  <data name="Reservation_Submit_Button" xml:space="preserve">
+    <value>Valider la réservation</value>
+  </data>
+  <data name="Reservation_Error_NoDate" xml:space="preserve">
+    <value>Vous devez choisir une date.</value>
+  </data>
+  <data name="Reservation_Error_Season" xml:space="preserve">
+    <value>La réservation est possible uniquement du 15 mai au 30 septembre.</value>
+  </data>
+  <data name="Reservation_Error_NoSlot" xml:space="preserve">
+    <value>Vous devez choisir un créneau.</value>
+  </data>
+  <data name="Reservation_Success" xml:space="preserve">
+    <value>Réservation validée !</value>
+  </data>
+  <data name="Reservation_Error_Network" xml:space="preserve">
+    <value>Problème réseaux veuillez nous contacter au 07 77 23 73 87</value>
+  </data>
+</root>

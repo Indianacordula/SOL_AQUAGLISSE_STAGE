@@ -1,0 +1,13 @@
+﻿CREATE TABLE [dbo].[UTILISATEUR]
+(
+	[Guid] UNIQUEIDENTIFIER NOT NULL PRIMARY KEY default NewId(),
+	[Username] NVARCHAR(32) not null, 
+	[Hash] binary(64) NULL,
+	[Sel] binary(64) NULL,
+	[Role] BIT NOT NULL,
+	[Email] NVARCHAR(250) NOT NULL,
+	[Nom] NVARCHAR(50) NOT NULL,
+	[Prenom] NVARCHAR(50) NOT NULL,
+	[Numero] NVARCHAR(30) NOT NULL,
+	[Enabled] BIT NOT NULL DEFAULT 1
+)

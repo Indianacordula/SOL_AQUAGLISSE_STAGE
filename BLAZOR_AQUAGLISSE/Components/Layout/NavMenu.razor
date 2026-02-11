@@ -1,0 +1,342 @@
+﻿@inject NavigationManager nav
+@rendermode InteractiveServer
+@using BLAZOR_AQUAGLISSE.Security
+@using System.Security.Claims
+@using BLAZOR_AQUAGLISSE.Services
+@inject JWTAuthenticationStateProvider AuthStateProvider
+@inject AuthService AuthService
+
+
+@inject IStringLocalizer<Resource> localizer
+<nav class="navbar">
+    <div class="navbar-left">
+        <div class="navbar-logo">
+            <img src="/images/logo_aquaglisse.png" alt="logo" class="logo"/>
+            <div class="nav-spacer"></div>
+        </div>
+    </div>
+    <ul class="navbar-links">
+        <li class="nav-item">
+            <NavLink href="" ActiveClass="" Match="NavLinkMatch.All" class="nav-link">@localizer["Nav_Accueil"]</NavLink>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" @onclick="() => GoToSection(location)">@localizer["Nav_NosBateaux"]</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" @onclick="() => GoToSection(animals)">@localizer["Nav_QuoiFaire"]</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" @onclick="() => GoToSection(partenaires)">@localizer["Nav_BoueeParty"]</a>
+        </li>
+        @if (isAdmin)
+        {
+            <li class="nav-item">
+                <NavLink ActiveClass="" href="gestion-reservation" class="nav-link">Gestion Réservation</NavLink>
+            </li>
+            <li class="nav-item">
+                <NavLink ActiveClass="" href="gestion-bateau" class="nav-link">Gestion Bateau</NavLink>
+            </li>
+            <li class="nav-item">
+                <NavLink ActiveClass="" href="gestion-user" class="nav-link">Gestion User</NavLink>
+            </li>
+        }
+        
+    </ul>
+
+    <div class="navbar-right">
+        @if (!string.IsNullOrEmpty(username))
+        {
+            <div class="user-menu-container" @onclick="ToggleUserMenu">
+
+                <span class="nav-username">
+                    👋 @username
+                </span>
+
+                <span class="user-menu-arrow">▼</span>
+
+                <div class="user-dropdown @(isUserMenuOpen ? "open" : "")">
+                    <a @onclick="GoToAccount">⚙️ @localizer["Nav_Compte"]</a>
+                    <a @onclick="GoToReservation">⚙ @localizer["Mes Reservations"]</a>
+                    <a @onclick="Logout">❌ @localizer["Nav_Deconnexion"]</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <button class="nav-btn-connexion" @onclick="GoToConnexion">
+                @localizer["Nav_Connexion"]
+            </button>
+        }
+    </div>
+
+
+    <!-- HAMBURGER (mobile only) -->
+    <div class="hamburger" @onclick="ToggleMenu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- MENU MOBILE OVERLAY -->
+    <div class="mobile-menu @(isMenuOpen ? "open" : "")">
+        <ul>
+            <li>
+                <NavLink class="@($"nav-lin {(activeSection == "home" ? "active" : "")}")"
+                         href=""
+                         ActiveClass=""
+                         Match="NavLinkMatch.All"
+                         @onclick="ScrollToHome">
+                    Accueil
+                </NavLink>
+            </li>
+
+
+
+            <li>
+                <a class="nav-lin @(activeSection == location ? "active" : "")"
+                   @onclick="() => GoToSection(location)">
+                    Réservation
+                </a>
+
+
+            </li>
+
+            <li>
+                <a class="nav-lin @(activeSection == animals ? "active" : "")"
+                   @onclick="() => GoToSection(animals)">
+                    Quoi faire ?
+                </a>
+
+            </li>
+            <li>
+                <a class="nav-lin @(activeSection == partenaires ? "active" : "")"
+                   @onclick="() => GoToSection(partenaires)">
+                    Bouée Party
+                </a>
+
+            </li>
+            @if (isAdmin)
+            {
+                <li>
+                    <NavLink class="@($"nav-lin {(activeSection == "reservation" ? "active" : "")}")"
+                             href="gestion-reservation"
+                             ActiveClass=""
+                             @onclick="ScrollToGestionReservation">
+                        Gestion Réservation
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="@($"nav-lin {(activeSection == "gestion_bat" ? "active" : "")}")"
+                             href="gestion-bateau"
+                             ActiveClass=""
+                             @onclick="ScrollToGestionBateau">
+                        Gestion Bateau
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="@($"nav-lin {(activeSection == "gestion_user" ? "active" : "")}")"
+                             href="gestion-user"
+                             ActiveClass=""
+                             @onclick="ScrollToGestionUser">
+                        Gestion User
+
+                    </NavLink>
+                </li>
+            }
+           
+        </ul>
+
+        
+       
+            @if (!string.IsNullOrEmpty(username))
+            {
+                <div class="user-menu-container" @onclick="ToggleUserMenu">
+
+                    <span class="nav-username">
+                        👋 @username
+                    </span>
+
+                    <span class="user-menu-arrow">▼</span>
+
+                    <div class="user-dropdown @(isUserMenuOpen ? "open" : "")">
+                    <a @onclick="GoToAccount">⚙ @localizer["Nav_Compte"]</a>
+                    <a @onclick="GoToReservation">⚙ @localizer["Mes Reservations"]</a>
+                    <a @onclick="Logout">❌ @localizer["Nav_Deconnexion"]</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <button class="mobile-btn-connexion" @onclick="GoToConnexion">
+                @localizer["Nav_Connexion"]
+                </button>
+            }
+    </div>
+    <div class="navbar-right-group language-menu">
+        <div class="submenu-lang">
+            🌍 <span>@localizer["Nav_Langue"]</span>
+            <div class="submenu-lang-options">
+                <a @onclick="() => SetCulture(france)">🇫🇷 Français</a>
+                <a @onclick="() => SetCulture(Us)">🇬🇧 English</a>
+                <a @onclick="() => SetCulture(allemand)">🇩🇪 Deutsch</a>
+            </div>
+        </div>
+    </div>
+
+
+
+</nav>
+
+@code {
+    private bool isAdmin = false;
+    string username = "";
+    bool isMenuOpen = false;
+    string animals = "animal_2";
+    string location = "location";
+    string partenaires = "partenaires";
+    string france = "fr-FR";
+    string Us = "en-US";
+    string allemand = "de-CH";
+    void ToggleMenu()
+    {
+        isMenuOpen = !isMenuOpen;
+        isUserMenuOpen = false;
+    }
+
+    void GoToConnexion()
+    {
+        nav.NavigateTo("/login");
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+    
+    void SetCulture(string culture)
+    {
+        var uri = new Uri(nav.Uri)
+            .GetComponents(UriComponents.PathAndQuery, UriFormat.Unescaped);
+
+        var cultureEscaped = Uri.EscapeDataString(culture);
+        var uriEscaped = Uri.EscapeDataString(uri);
+
+        nav.NavigateTo(
+            $"Culture/Set?culture={cultureEscaped}&redirectUri={uriEscaped}",
+            forceLoad: true
+        );
+
+        isUserMenuOpen = false;
+        isMenuOpen = false;
+    }
+
+    
+
+    protected override void OnInitialized()
+    {
+        nav.LocationChanged += (_, __) =>
+        {
+            isMenuOpen = false;
+            InvokeAsync(StateHasChanged);
+            isUserMenuOpen = false;
+        };
+
+    }
+
+    [Inject] IJSRuntime JS { get; set; }
+    string activeSection = "home";
+
+    async Task ScrollToHome()
+    {
+        activeSection = "home";
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+    async Task ScrollToGestionReservation()
+    {
+        activeSection = "reservation";
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+    async Task ScrollTopartenaires()
+    {
+        activeSection = "partenaires";
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+    async Task ScrollToGestionBateau()
+    {
+        activeSection = "gestion_bat";
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+    async Task ScrollToGestionUser()
+    {
+        activeSection = "gestion_user";
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+
+
+    void GoToSection(string section)
+    {
+        if (section == location) activeSection = location;
+        else if(section == animals) activeSection = animals;
+        else if(section == partenaires) activeSection = partenaires;
+        nav.NavigateTo($"/#{section}", forceLoad: false);
+        isMenuOpen = false;
+        isUserMenuOpen = false;
+    }
+
+    public async Task InitialValues()
+    {
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            username = user.Claims.FirstOrDefault(n => n.Type == ClaimTypes.Name)?.Value;
+            var roleClaim = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value;
+
+            isAdmin = roleClaim == "True";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitialValues();
+            StateHasChanged(); // Force l'UI à se mettre à jour avec le username
+        }
+    }
+
+    public async Task Logout()
+    {
+        await AuthService.Logout();
+        await InitialValues();
+        StateHasChanged();
+    }
+
+
+    bool isUserMenuOpen = false;
+
+    void ToggleUserMenu()
+    {
+        isUserMenuOpen = !isUserMenuOpen;
+    }
+
+    void GoToAccount()
+    {
+        isUserMenuOpen = false;
+        nav.NavigateTo("/compte-info");
+        
+        
+    }
+    void GoToReservation()
+    {
+        isUserMenuOpen = false;
+        nav.NavigateTo("/mes-reservations");
+        
+        
+    }
+
+}

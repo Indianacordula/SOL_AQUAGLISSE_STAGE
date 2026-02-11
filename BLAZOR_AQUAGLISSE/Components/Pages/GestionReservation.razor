@@ -1,0 +1,997 @@
+﻿@page "/gestion-reservation"
+@using BLAZOR_AQUAGLISSE.Security
+@using System.Security.Claims
+@using BLAZOR_AQUAGLISSE.Services
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@inject JWTAuthenticationStateProvider AuthStateProvider
+@inject ResourceService ResourceService
+@attribute [Authorize(Roles = "True")]
+<PageTitle>Gestion Reservation</PageTitle>
+
+<div class="pending-alert">
+    <span class="pending-count">@reservationsEnAttente.Count</span>
+    réservation(s) en attente
+</div>
+
+<div class="gestion-container">
+    <div class="page-header">
+        <h3 class="page-title">📅 Gestion des Réservations</h3>
+    </div>
+
+    <!-- AUJOURD'HUI & SEMAINE EN COURS -->
+    <div class="card-section">
+        <h4 class="section-title">🔥 Cette semaine</h4>
+        @ReservationTable(reservationsSemaine, highlightToday: true)
+    </div>
+
+    <!-- SEMAINE PROCHAINE -->
+    <div class="card-section">
+        <h4 class="section-title">⏭️ Semaine prochaine</h4>
+        @ReservationTable(reservationsSemainePro)
+    </div>
+    <!-- DEMANDES EN ATTENTE -->
+    <div class="card-section">
+        <h4 class="section-title">🕒 Demandes en attente</h4>
+
+        @if (reservationsEnAttente.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">⏳</div>
+                <h4>Aucune demande en attente</h4>
+                <p>Toutes les demandes ont été traitées</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Bateau</th>
+                            <th>Formule</th>
+                            <th>Client</th>
+                            <th>Prix</th>
+                            <th>Numero</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in reservationsEnAttente)
+                        {
+                            <tr>
+                                <td>@r.debut_reservation.ToString("dd/MM/yyyy")</td>
+                                <td class="cell-bold">@r.nom_bateau</td>
+                                <td><span class="badge-formule">@r.formule</span></td>
+                                <td>@r.email</td>
+                                <td class="cell-price">@r.prix €</td>
+                                <td class="cell-bold">
+                                @{
+                                    var numero = r.numero; // ex: "12345678"
+                                    foreach (var chunk in numero.Chunk(2))
+                                    {
+                                        @string.Concat(chunk) @(" ") // ajoute un espace entre les groupes
+                                    }
+                                }
+                                </td>
+
+                                <td>
+                                    <button class="btn-confirm"
+                                            @onclick="() => Confirm_reservation(r.id)">
+                                        Confirmer
+                                    </button>
+                                    <button class="btn-refuse"
+                                            @onclick="() => Refuse_reservation(r.id)">
+                                        Refuser
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- TOUTES LES RESERVATIONS -->
+    <div class="card-section">
+        <h4 class="section-title">📦 Toutes les réservations</h4>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Mois</label>
+                <InputSelect class="form-input" @bind-Value="filtreMois">
+                    <option style="background-color: steelblue" value="0">Tous</option>
+                    @for (int i = 0; i < 5; i++)
+                    {
+                        <option style="background-color: steelblue" value="@(i+5)">@mois[i]</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="form-group">
+                <label>Année</label>
+                <InputNumber class="form-input" @bind-Value="filtreAnnee" />
+            </div>
+        </div>
+
+        <br />
+
+        @ReservationTable(reservationsFiltrees)
+    </div>
+
+    <div class="card-section">
+        <h4 class="section-title">➕ Ajouter une réservation</h4>
+
+        <EditForm Model="demande_rsv" OnValidSubmit="EnvoyerDemandeAdmin" FormName="demande_admin">
+            <DataAnnotationsValidator />
+
+            <!-- Bateau -->
+            <div class="form-group">
+                <label>Bateau</label>
+                <InputSelect class="form-input"
+                             @bind-Value="select_id_bateau"
+                             @bind-Value:after="change_prix_and_Creneaux">
+                    <option value="0">-- Choisir --</option>
+                    @foreach (var bat in les_bateaux)
+                    {
+                        <option value="@bat.id">@bat.nom</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <!-- Formule -->
+            <div class="form-group">
+                <label>Formule</label>
+                <div class="formule-buttons">
+                    @foreach (var f in les_formules)
+                    {
+                        <button type="button"
+                                class="formule-btn @(formule.id == f.id ? "selected" : "")"
+                                @onclick="() => Change_Selection_formule(f)">
+                            @f.libelle
+                        </button>
+                    }
+                </div>
+                <p class="prix-label">Prix : <strong>@tarif?.prix €</strong></p>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+                <label>Date</label>
+                <InputDate class="form-input"
+                           @bind-Value="demande_rsv.Date_reservation"
+                           @bind-Value:after="OnDateChanged" />
+            </div>
+
+            <!-- Créneaux -->
+            <div class="form-group">
+                <label>Créneaux</label>
+                <div class="creneaux-box">
+                    @foreach (var c in les_creneaux_dispo)
+                    {
+                        <div class="creneau-item @(selectedCreneau == c ? "selected" : "")"
+                             @onclick="() => SelectCreneau(c)">
+                            @c.debut.ToString("HH:mm") - @c.fin.ToString("HH:mm")
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(messageErreurDate))
+            {
+                <p class="text-danger">@messageErreurDate</p>
+            }
+
+            <button class="btn-primary" type="submit">Créer la réservation</button>
+        </EditForm>
+    </div>
+
+</div>
+
+@code {
+    RenderFragment ReservationTable(List<INFO_DEMANDE_RESERVATION> reservations, bool highlightToday = false) => @<div class="table-container">
+@if (reservations.Count == 0)
+    {
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h4>Aucune réservation</h4>
+        <p>Aucune réservation trouvée pour cette période</p>
+    </div>
+    }
+    else
+    {
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Bateau</th>
+                    <th>Formule</th>
+                    <th>Client</th>
+                    <th>Prix</th>
+                    <th>Numero</th>
+                    <th>Action</th>
+                    <th>Statut</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in reservations)
+                {
+                var isToday = highlightToday && r.debut_reservation.Date == DateTime.Today;
+                <tr style="@(isToday ? "background: rgba(46,204,113,0.25);" : "")">
+                    <td>@r.debut_reservation.ToString("dd/MM/yyyy")</td>
+                    <td class="cell-bold">@r.nom_bateau</td>
+                    <td><span class="badge-formule">@r.formule</span></td>
+                    <td>@r.email</td>
+                    <td class="cell-price">@r.prix €</td>
+                    <td class="cell-bold">
+                                @{
+                                    var numero = r.numero; // ex: "12345678"
+                                    foreach (var chunk in numero.Chunk(2))
+                                    {
+                                        @string.Concat(chunk) @(" ") // ajoute un espace entre les groupes
+                                    }
+                                }
+                    </td>
+                    <td>
+                        <button class="btn-confirm"
+                                style="background:#ff6480;color:#0a192f"
+                                @onclick="() => Delete_reservation(r.id)">
+                            Supprimer
+                        </button>
+
+                    </td>
+                    <td>
+                        @{
+                            var statutClass = GetStatutClass(r.statut);
+                        }
+                        <span class="badge-type @statutClass">@r.statut</span>
+                    </td>
+                </tr>
+                                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>;
+}
+
+<style>
+    /* Gestion des Réservations - Thème Bleu/Noir */
+
+    /* Variables de couleurs */
+    :root {
+        --primary-dark: #0a192f;
+        --secondary-dark: #112240;
+        --accent-blue: #64ffda;
+        --accent-blue-light: #8892b0;
+        --text-light: #ccd6f6;
+        --text-lighter: #e6f1ff;
+        --success-green: #64ffda;
+        --warning-orange: #ff9e64;
+        --danger-red: #ff6480;
+        --border-color: #233554;
+        --card-shadow: rgba(2, 12, 27, 0.7);
+        --hover-bg: rgba(100, 255, 218, 0.1);
+    }
+
+    /* Styles généraux */
+    .gestion-container {
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--primary-dark) 0%, #0c1e3e 100%);
+        min-height: 100vh;
+        color: var(--text-light);
+    }
+
+    /* En-tête */
+    .page-header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .pending-alert {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: rgba(100, 255, 218, 0.12);
+        border: 1px solid rgba(100, 255, 218, 0.35);
+        color: var(--accent-blue);
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 0 12px rgba(100, 255, 218, 0.15);
+        animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    .pending-count {
+        background: var(--accent-blue);
+        color: var(--primary-dark);
+        padding: 0.3rem 0.7rem;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    /* Animation douce */
+    @@keyframes pulseGlow {
+        0% {
+            box-shadow: 0 0 8px rgba(100, 255, 218, 0.2);
+        }
+
+        50% {
+            box-shadow: 0 0 16px rgba(100, 255, 218, 0.35);
+        }
+
+        100% {
+            box-shadow: 0 0 8px rgba(100, 255, 218, 0.2);
+        }
+    }
+
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--accent-blue), #4dc0ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        justify-content: center;
+        color: transparent;
+        display: flex;
+        padding: 0.5rem 0;
+    }
+
+    .btn-confirm {
+        padding: 0.5rem 1rem;
+        background: var(--accent-blue);
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+        .btn-confirm:hover {
+            background: #4dc0ff;
+        }
+    .btn-refuse {
+        padding: 0.5rem 1rem;
+        background: orange;
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+        .btn-refuse:hover {
+            background: black;
+        }
+
+    /* Sections de cartes */
+    .card-section {
+        background: var(--secondary-dark);
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px var(--card-shadow);
+        border: 1px solid var(--border-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(2, 12, 27, 0.8);
+        }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-lighter);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 3px;
+            height: 1.2em;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+    /* Formulaire de filtres */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: var(--accent-blue-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+    .form-input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        color: var(--text-light);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-input:hover {
+            border-color: var(--accent-blue-light);
+        }
+
+    /* Conteneur de tableau avec hauteur fixe */
+    .table-container {
+        min-height: 100px;
+        max-height: 400px;
+        overflow: hidden;
+        border-radius: 8px;
+        position: relative;
+    }
+
+    /* Tableau responsive avec défilement */
+    .table-responsive {
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 380px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(17, 34, 64, 0.5);
+        min-width: 600px;
+    }
+
+        .data-table thead {
+            background: linear-gradient(90deg, rgba(10, 25, 47, 0.9), rgba(17, 34, 64, 0.9));
+            border-bottom: 2px solid var(--accent-blue);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table th {
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid rgba(35, 53, 84, 0.3);
+            transition: all 0.2s ease;
+        }
+
+            .data-table tbody tr:hover {
+                background: var(--hover-bg) !important;
+            }
+
+        .data-table td {
+            padding: 1.2rem 1rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+    /* Cellules spéciales */
+    .cell-bold {
+        font-weight: 600;
+        color: var(--text-lighter);
+    }
+
+    .cell-price {
+        font-weight: 700;
+        color: var(--accent-blue);
+        font-size: 1rem;
+    }
+
+    /* Badges */
+    .badge-formule {
+        display: inline-block;
+        padding: 0.35rem 0.9rem;
+        background: rgba(100, 255, 218, 0.15);
+        color: var(--accent-blue);
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid rgba(100, 255, 218, 0.3);
+    }
+
+    .badge-type {
+        display: inline-block;
+        padding: 0.35rem 0.9rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: capitalize;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    /* Classes pour les statuts */
+    .badge-confirme {
+        background: rgba(100, 255, 218, 0.15) !important;
+        color: var(--success-green) !important;
+        border: 1px solid rgba(100, 255, 218, 0.3) !important;
+    }
+
+    .badge-attente {
+        background: rgba(255, 158, 100, 0.15) !important;
+        color: var(--warning-orange) !important;
+        border: 1px solid rgba(255, 158, 100, 0.3) !important;
+    }
+
+    .badge-annule {
+        background: rgba(255, 100, 128, 0.15) !important;
+        color: var(--danger-red) !important;
+        border: 1px solid rgba(255, 100, 128, 0.3) !important;
+    }
+
+    /* État vide */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2rem;
+        text-align: center;
+        background: rgba(17, 34, 64, 0.3);
+        border-radius: 8px;
+        border: 2px dashed var(--border-color);
+        min-height: 200px;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h4 {
+        color: var(--accent-blue-light);
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .empty-state p {
+        color: var(--accent-blue-light);
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    /* Highlight pour aujourd'hui */
+    tr[style*="background: rgba(46,204,113,0.25)"] {
+        position: relative;
+    }
+
+        tr[style*="background: rgba(46,204,113,0.25)"]::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+    /* Scrollbar stylisée */
+    .table-responsive::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: var(--accent-blue-light);
+        border-radius: 4px;
+    }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+    /* Animation d'entrée */
+    keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card-section {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+        .card-section:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .card-section:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .card-section:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .gestion-container {
+            padding: 1rem;
+        }
+
+        .card-section {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.9rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+        }
+
+        .table-container {
+            max-height: 350px;
+        }
+    }
+
+    /* ============================= */
+    /* AJOUT RÉSERVATION – STYLE ADMIN */
+    /* ============================= */
+
+    .formule-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .formule-btn {
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-light);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .formule-btn:hover {
+            background: var(--hover-bg);
+        }
+
+        .formule-btn.selected {
+            background: var(--accent-blue);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+    .prix-label {
+        margin-top: 0.8rem;
+        font-size: 1rem;
+        color: var(--text-lighter);
+    }
+
+    /* Créneaux */
+    .creneaux-box {
+        max-height: 180px;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.5rem;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .creneau-item {
+        padding: 0.6rem 0.8rem;
+        margin-bottom: 0.4rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+        .creneau-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .creneau-item.selected {
+            background: var(--accent-blue);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+    /* Bouton validation */
+    .btn-primary {
+        margin-top: 1rem;
+        width: 100%;
+    }
+
+</style>
+
+@code {
+    private List<INFO_DEMANDE_RESERVATION> les_reservations = new();
+    private BATEAU bat = new();
+    private List<BATEAU> les_bateaux = new();
+    private List<INFO_TARIF> les_tarifs; 
+    List<string> mois = new()
+    {
+        "Mai",
+        "Juin",
+        "Juillet",
+        "Août",
+        "Septembre"
+    };
+
+
+    private int filtreMois = 0;
+    private int filtreAnnee = DateTime.Today.Year;
+
+    List<INFO_DEMANDE_RESERVATION> reservationsEnAttente =>
+    les_reservations
+        .Where(r => r.statut.Contains("en_attente", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(r => r.debut_reservation)
+        .ToList();
+
+
+    DateTime debutSemaine =>
+        DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + 1);
+
+    DateTime finSemaine => debutSemaine.AddDays(6);
+
+    DateTime debutSemainePro => debutSemaine.AddDays(7);
+    DateTime finSemainePro => debutSemainePro.AddDays(6);
+
+    List<INFO_DEMANDE_RESERVATION> reservationsSemaine =>
+        les_reservations
+            .Where(r => r.debut_reservation.Date >= debutSemaine &&
+                        r.debut_reservation.Date <= finSemaine)
+            .OrderBy(r => r.debut_reservation)
+            .ToList();
+
+    List<INFO_DEMANDE_RESERVATION> reservationsSemainePro =>
+        les_reservations
+            .Where(r => r.debut_reservation.Date >= debutSemainePro &&
+                        r.debut_reservation.Date <= finSemainePro)
+            .OrderBy(r => r.debut_reservation)
+            .ToList();
+
+    List<INFO_DEMANDE_RESERVATION> reservationsFiltrees =>
+        les_reservations
+            .Where(r =>
+                (filtreMois == 0 || r.debut_reservation.Month == filtreMois) &&
+                r.debut_reservation.Year == filtreAnnee)
+            .OrderByDescending(r => r.debut_reservation)
+            .ToList();
+
+    private string GetStatutClass(string statut)
+    {
+        if (statut.Contains("confirmé", StringComparison.OrdinalIgnoreCase))
+            return "badge-confirme";
+        if (statut.Contains("en attente", StringComparison.OrdinalIgnoreCase) || statut.Contains("attente", StringComparison.OrdinalIgnoreCase))
+            return "badge-attente";
+        if (statut.Contains("annulé", StringComparison.OrdinalIgnoreCase))
+            return "badge-annule";
+
+        return "badge-attente"; // Par défaut
+    }
+
+    private DEMANDE_RESERVATION_BLAZOR demande_rsv = new();
+    private int select_id_bateau;
+    private List<FORMULE> les_formules = new();
+    private FORMULE formule = new();
+    private INFO_TARIF tarif = new();
+    private List<CreneauDto> les_creneaux_dispo = new();
+    private CreneauDto selectedCreneau;
+    private string messageErreurDate;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            les_reservations = await ResourceService.Get_All_Info_Demande_Reservation();
+            les_bateaux = await ResourceService.Get_info_bateau();
+            les_formules = await ResourceService.Get_infos_formule();
+            les_tarifs = await ResourceService.Get_info_tarif();
+            formule = les_formules.First();
+            StateHasChanged();
+        }
+    }
+
+    private async Task Change_Selection_formule(FORMULE f)
+    {
+        formule = f;
+        await change_prix_and_Creneaux();
+    }
+
+    private async Task change_prix_and_Creneaux()
+    {
+        if (select_id_bateau != 0 && formule.id != 0)
+        {
+            tarif = les_tarifs
+                .FirstOrDefault(t => t.id_bateau == select_id_bateau && t.id_formule == formule.id);
+
+            if (tarif != null)
+            {
+                demande_rsv.Id_tarif = tarif.id;
+                await OnDateChanged();
+            }
+        }
+    }
+
+    private bool EstDansSaison(DateTime d)
+    {
+        int md = d.Month * 100 + d.Day;
+        return md >= 515 && md <= 930;
+    }
+    private void SelectCreneau(CreneauDto c)
+    {
+        selectedCreneau = c;
+        demande_rsv.Date_reservation = c.debut;
+        demande_rsv.Fin_reservation = c.fin;
+    }
+
+    private async Task OnDateChanged()
+    {
+        if (demande_rsv.Date_reservation == default || !EstDansSaison(demande_rsv.Date_reservation))
+        {
+            les_creneaux_dispo = new List<CreneauDto>();
+            StateHasChanged();
+            return;
+        }
+
+        if (select_id_bateau != 0 && formule != null)
+        {
+            var creneaux_info = new CRENEAU
+            {
+                id_bateau = select_id_bateau,
+                date_choisis = demande_rsv.Date_reservation,
+                dureeHeure = formule.temps
+            };
+
+            les_creneaux_dispo = await ResourceService.Get_All_Creneaux_bat_and_id(creneaux_info);
+            StateHasChanged();
+        }
+    }
+
+
+    private async Task EnvoyerDemandeAdmin()
+    {
+        messageErreurDate = "";
+
+        if (selectedCreneau == null)
+        {
+            messageErreurDate = "Choisissez un créneau.";
+            return;
+        }
+
+        if (!EstDansSaison(selectedCreneau.debut))
+        {
+            messageErreurDate = "Choisis un créneaux entre le 15 mai et 30 septembre";
+            return;
+        }
+
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            var reel_demande = new DEMANDE_RESERVATION
+                {
+                    Id_utilisateur = Guid.Parse(user.Claims.FirstOrDefault(n => n.Type == ClaimTypes.NameIdentifier)?.Value),
+                    Id_tarif = demande_rsv.Id_tarif,
+                    Debut_reservation = demande_rsv.Date_reservation,
+                    Fin_reservation = demande_rsv.Fin_reservation
+                };
+            var res = await ResourceService.Add_Demande_Reservation(reel_demande);
+            if (res != null) messageErreurDate = "Réservation validée !";
+            else messageErreurDate = "Problème réseaux";
+            les_reservations = await ResourceService.Get_All_Reservation();
+        }
+    }
+
+
+    private async Task charge_bateau()
+    {
+        if(les_bateaux!= null)
+        {
+            les_bateaux = new List<BATEAU>(await ResourceService.Get_info_bateau());
+        }
+
+    }
+    private async Task charge_tarifs()
+    {
+        if(les_tarifs!= null)
+        {
+            les_tarifs = new List<INFO_TARIF>(await ResourceService.Get_info_tarif());
+        }
+
+    }
+
+    private async Task Confirm_reservation(int P_Id)
+    {
+        var ok = await ResourceService.Modifie_Statut_reservation(P_Id, "confirme");
+        if (ok)
+        {
+            les_reservations = await ResourceService.Get_All_Reservation();
+        }
+    }
+    private async Task Refuse_reservation(int P_Id)
+    {
+        var ok = await ResourceService.Modifie_Statut_reservation(P_Id, "refuse");
+        if (ok)
+        {
+            les_reservations = await ResourceService.Get_All_Reservation();
+        }
+    }
+
+    private async Task Delete_reservation(int P_Id)
+    {
+        var confirm = await JS.InvokeAsync<bool>(
+            "confirm",
+            "⚠️ Voulez-vous vraiment supprimer cette réservation ? Cette action est irréversible."
+        );
+
+        if (!confirm)
+            return;
+
+        var ok = await ResourceService.Delete_demande(P_Id);
+        if (ok)
+        {
+            les_reservations = await ResourceService.Get_All_Reservation();
+        }
+    }
+
+}

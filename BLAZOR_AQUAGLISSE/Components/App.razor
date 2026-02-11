@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Aquaglisse – Location de bateaux en Camargue</title>
+
+    <meta name="description"
+          content="Aquaglisse est un site de location de bateaux pour s’amuser et apprécier les paysages magnifiques de la Camargue." />
+
+
+    <base href="/" />
+    <ResourcePreloader />
+
+    <link rel="icon" type="image/png" href="images/logo_aquaglisse.png" />
+
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["BLAZOR_AQUAGLISSE.styles.css"]" />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/site.css"]" />
+
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+
+<body>
+    <Routes />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["js/cookies.js"]"></script>
+    <script>
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+
+
+
+</html>

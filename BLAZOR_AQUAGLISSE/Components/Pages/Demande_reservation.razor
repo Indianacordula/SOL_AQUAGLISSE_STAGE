@@ -1,0 +1,714 @@
+﻿@page "/demande-reservation/{select_id_bateau:int}"
+@using System.Threading.Tasks
+@using System.Security.Claims
+@using BLAZOR_AQUAGLISSE.Security
+@rendermode InteractiveServer
+@inject NavigationManager nav
+<PageTitle>Demande reservation</PageTitle>
+@inject JWTAuthenticationStateProvider AuthStateProvider
+@inject ResourceService resourceService
+@attribute [Authorize]
+@inject IStringLocalizer<Resource> localizer
+
+@if (isLoading)
+{
+    <p>
+        @localizer["Reservation_Loading"]
+    </p>
+}
+
+else
+{
+    <div class="reservation-wrapper">
+
+        <!-- Récap à gauche -->
+        <div class="reservation-recap">
+            <h3>
+                @localizer["Reservation_Recap_Title"]</h3>
+            @if (select_id_bateau != 0)
+            {
+                var bateau_sel = les_bateaux.FirstOrDefault(b => b.id == select_id_bateau);
+
+                if (bateau_sel != null)
+                {
+                    <img src="/images/@bateau_sel.image" alt="@bateau_sel.nom" class="bateau-img"/>
+                    <p><strong>@localizer["Reservation_Boat_Label"] :</strong> @bateau_sel.nom</p>
+                }
+            }
+
+            @if (formule != null && formule.id != 0)
+            {
+                <p><strong>@localizer["Reservation_Formula_Label"] :</strong> @formule.libelle</p>
+            }
+            @if (tarif != null && tarif.id != 0)
+            {
+                <p><strong>@localizer["Reservation_Price_Label"] :</strong> @tarif.prix €</p>
+            }
+            @if (selectedCreneau != null)
+            {
+                <p><strong>@localizer["Reservation_Slot_Label"] :</strong> @selectedCreneau.debut.ToString("HH:mm") - @selectedCreneau.fin.ToString("HH:mm")</p>
+            }
+        </div>
+
+        <!-- Formulaire à droite -->
+        <div class="reservation-container">
+
+            <h2 class="reservation-title">
+                @localizer["Reservation_Title"]
+                </h2>
+
+            <EditForm Model="demande_rsv" OnValidSubmit="EnvoyerDemande" FormName="reservation">
+                <DataAnnotationsValidator />
+
+                <!-- Choix du bateau -->
+                <div class="section">
+                    <h4>@localizer["Reservation_Boat_Label"]</h4>
+                    <InputSelect @bind-Value="select_id_bateau"
+                                 @bind-Value:after="change_prix_and_Creneaux">
+                        <option value="">-- @localizer["Reservation_Select_Placeholder"] --</option>
+                        @foreach (var bat in les_bateaux)
+                        {
+                            <option value="@bat.id">@bat.nom</option>
+                        }
+                    </InputSelect>
+                    
+                </div>
+
+                <!-- Choix de la formule -->
+                <div class="section">
+                    <h4>
+                        @localizer["Reservation_Formula_Label"]
+                    </h4>
+                    <div class="formule-buttons">
+                        @foreach (var f in les_formules)
+                        {
+                            <button type="button"
+                                    class="formule-btn @(formule.id == f.id ? "selected" : "")"
+                                    @onclick="() => Change_Selection_formule(f)">
+                                @f.libelle
+                            </button>
+                        }
+                    </div>
+
+                        <p class="prix-label">Prix : <strong>@tarif.prix €</strong></p>
+
+                </div>
+                <ValidationMessage For="() => demande_rsv.Id_tarif" />
+
+                <!-- Choix de la date -->
+                <div class="section">
+                    <h4>
+                        @localizer["Reservation_Date_Section"]</h4>
+                    <InputDate class="date-picker"
+                               @bind-Value="demande_rsv.Date_reservation"
+                               @bind-Value:after="OnDateChanged"
+                               min="@DateMin.ToString("yyyy-MM-dd")" />
+                    <p class="date-hint">
+                        @localizer["Reservation_Date_Hint"]
+                    </p>
+                </div>
+
+                <!-- Créneaux disponibles -->
+                <div class="section">
+                    <h4>
+                        @localizer["Reservation_Slots_Section"]
+                        </h4>
+                    <div class="creneaux-box">
+                        @if (les_creneaux_dispo != null && les_creneaux_dispo.Count > 0)
+                        {
+                            @foreach (var c in les_creneaux_dispo)
+                            {
+                                <div class="creneau-item @(selectedCreneau == c ? "selected" : "")"
+                                     @onclick="() => SelectCreneau(c)">
+                                    @c.debut.ToString("HH:mm") - @c.fin.ToString("HH:mm")
+                                </div>
+                            }
+                        }
+                        else if (demande_rsv.Date_reservation != default)
+                        {
+                            <p>@localizer["Reservation_No_Slot"]</p>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(messageErreurDate))
+                {
+                    <p class="text-danger">@messageErreurDate</p>
+                }
+
+                <button type="submit" class="btn-primary">@localizer["Reservation_Submit_Button"]</button>
+
+            </EditForm>
+        </div>
+    </div>
+    <style>
+        /* --- VARIABLES CSS --- */
+        :root {
+            --bleu-fonce: #0A1A2F;
+            --bleu-moyen: #0F2A45;
+            --bleu-clair: #003A55;
+            --cyan: #00C2FF;
+            --cyan-clair: #00E0FF;
+            --cyan-transparent: rgba(0, 194, 255, 0.1);
+            --vert: #2ECC71;
+            --rouge: #FF6B6B;
+            --blanc: #FFFFFF;
+            --texte-clair: #B0C4D4;
+            --ombre: rgba(0, 0, 0, 0.4);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- WRAPPER GLOBAL --- */
+        .reservation-wrapper {
+            display: flex;
+            gap: 2.5rem;
+            padding: 2.5rem;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bleu-fonce) 0%, #091728 100%);
+            color: var(--blanc);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .reservation-wrapper::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            }
+
+        /* --- RECAP --- */
+        .reservation-recap {
+            width: 320px;
+            background: linear-gradient(145deg, var(--bleu-moyen) 0%, #0d2340 100%);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 2rem;
+            color: var(--blanc);
+            border: 1px solid rgba(0, 194, 255, 0.15);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+            .reservation-recap:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 40px rgba(0, 194, 255, 0.2);
+            }
+
+            .reservation-recap h3 {
+                margin-bottom: 1.5rem;
+                color: var(--cyan);
+                font-size: 1.5rem;
+                font-weight: 700;
+                position: relative;
+                padding-bottom: 0.5rem;
+            }
+
+                .reservation-recap h3::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 60px;
+                    height: 3px;
+                    background: var(--cyan);
+                    border-radius: 2px;
+                }
+
+        .bateau-img {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--cyan);
+            box-shadow: 0 4px 20px rgba(0, 194, 255, 0.3);
+            transition: var(--transition);
+            object-fit: cover;
+            aspect-ratio: 16/9;
+        }
+
+            .bateau-img:hover {
+                transform: scale(1.02);
+                box-shadow: 0 6px 30px rgba(0, 194, 255, 0.4);
+            }
+
+        .reservation-recap p {
+            margin: 0.8rem 0;
+            font-size: 1rem;
+            color: var(--texte-clair);
+            display: flex;
+            justify-content: space-between;
+        }
+
+            .reservation-recap p strong {
+                color: var(--blanc);
+                font-weight: 600;
+            }
+
+        /* --- FORMULAIRE --- */
+        .reservation-container {
+            flex: 1;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            background: linear-gradient(145deg, rgba(15, 42, 69, 0.9) 0%, rgba(10, 26, 47, 0.9) 100%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 194, 255, 0.15);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+            .reservation-container:hover {
+                box-shadow: 0 12px 40px rgba(0, 194, 255, 0.15);
+            }
+
+        .reservation-title {
+            margin-bottom: 2rem;
+            font-size: 2.2rem;
+            text-align: center;
+            color: var(--cyan);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, var(--cyan), var(--cyan-clair));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+        }
+
+            .reservation-title::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 100px;
+                height: 3px;
+                background: linear-gradient(90deg, var(--cyan), var(--cyan-clair));
+                border-radius: 2px;
+            }
+
+        /* --- SECTIONS --- */
+        .section {
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+            .section h4 {
+                margin-bottom: 1rem;
+                color: var(--cyan);
+                font-size: 1.1rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .section h4::before {
+                    content: '▶';
+                    font-size: 0.8rem;
+                    color: var(--cyan);
+                }
+
+        /* --- SELECT & DATE PICKER --- */
+        .reservation-container select,
+        .date-picker {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 194, 255, 0.3);
+            background: rgba(10, 26, 47, 0.8);
+            color: var(--blanc);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+            .reservation-container select:hover,
+            .date-picker:hover {
+                border-color: var(--cyan);
+                background: rgba(10, 26, 47, 0.9);
+            }
+
+            .reservation-container select:focus,
+            .date-picker:focus {
+                border-color: var(--cyan) !important;
+                box-shadow: 0 0 0 3px rgba(0, 194, 255, 0.3) !important;
+            }
+
+
+        /* Style personnalisé pour le date picker */
+        .date-picker {
+            position: relative;
+            cursor: pointer;
+            
+        }
+            .date-picker::-webkit-calendar-picker-indicator {
+                filter: brightness(0) invert(1) !important;
+            }
+
+        /* --- FORMULES --- */
+        .formule-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .formule-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 1.2rem 1rem;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 194, 255, 0.3);
+            background: rgba(10, 26, 47, 0.8);
+            color: var(--blanc);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .formule-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(0, 194, 255, 0.1), transparent);
+                transition: 0.5s;
+            }
+
+            .formule-btn:hover::before {
+                left: 100%;
+            }
+
+            .formule-btn:hover {
+                background: rgba(0, 58, 85, 0.8);
+                border-color: var(--cyan);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(0, 194, 255, 0.2);
+            }
+
+            .formule-btn.selected {
+                background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-clair) 100%);
+                color: var(--bleu-fonce);
+                border-color: var(--cyan);
+                font-weight: 700;
+                box-shadow: 0 4px 25px rgba(0, 194, 255, 0.4);
+            }
+
+        /* --- PRIX --- */
+        .prix-label {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            color: var(--blanc);
+            padding: 1rem;
+            background: rgba(0, 194, 255, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid var(--cyan);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- CRENEAUX --- */
+        .creneaux-box {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid rgba(0, 194, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            background: rgba(10, 26, 47, 0.6);
+            scrollbar-width: thin;
+            scrollbar-color: var(--cyan) var(--bleu-moyen);
+        }
+
+            .creneaux-box::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            .creneaux-box::-webkit-scrollbar-track {
+                background: var(--bleu-moyen);
+                border-radius: 4px;
+            }
+
+            .creneaux-box::-webkit-scrollbar-thumb {
+                background: var(--cyan);
+                border-radius: 4px;
+            }
+
+                .creneaux-box::-webkit-scrollbar-thumb:hover {
+                    background: var(--cyan-clair);
+                }
+
+        .creneau-item {
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-radius: 10px;
+            background: linear-gradient(145deg, var(--bleu-moyen) 0%, var(--bleu-clair) 100%);
+            border: 2px solid rgba(0, 58, 85, 0.5);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--blanc);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .creneau-item::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 4px;
+                height: 100%;
+                background: var(--cyan);
+                transform: scaleY(0);
+                transition: transform 0.3s ease;
+            }
+
+            .creneau-item:hover {
+                background: linear-gradient(145deg, var(--bleu-clair) 0%, #004466 100%);
+                border-color: var(--cyan);
+                transform: translateX(4px);
+            }
+
+                .creneau-item:hover::before {
+                    transform: scaleY(1);
+                }
+
+            .creneau-item.selected {
+                background: linear-gradient(135deg, var(--vert) 0%, #27AE60 100%);
+                border-color: var(--vert);
+                color: var(--blanc);
+                font-weight: 700;
+                box-shadow: 0 4px 20px rgba(46, 204, 113, 0.3);
+                animation: selectPulse 1.5s infinite;
+            }
+
+        /* --- BOUTON VALIDER --- */
+        .btn-primary {
+            padding: 1.2rem 2rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-clair) 100%);
+            border: none;
+            border-radius: 12px;
+            color: var(--bleu-fonce);
+            cursor: pointer;
+            width: 100%;
+            margin-top: 2rem;
+            font-weight: 700;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+            .btn-primary::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: translate(-50%, -50%);
+                transition: width 0.6s, height 0.6s;
+            }
+
+            .btn-primary:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 30px rgba(0, 194, 255, 0.4);
+            }
+
+            .btn-primary:active {
+                transform: translateY(-1px);
+            }
+
+        /* --- TEXTE D'AIDE --- */
+        .date-hint {
+            font-size: 0.9rem;
+            color: var(--texte-clair);
+            margin-top: 0.5rem;
+            padding: 0.8rem;
+            background: rgba(0, 194, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--cyan);
+        }
+
+        /* --- ERREURS --- */
+        .text-danger {
+            color: var(--rouge);
+            font-weight: 600;
+            padding: 1rem;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid var(--rouge);
+            margin: 1rem 0;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        
+    </style>
+}
+
+
+
+
+@code {
+    private DEMANDE_RESERVATION_BLAZOR demande_rsv = new();
+    [Parameter]
+    public int select_id_bateau { get; set; }
+    private List<BATEAU> les_bateaux = new();
+    private List<FORMULE> les_formules = new();
+    private List<INFO_TARIF> les_tarifs = new();
+    private FORMULE formule = new();
+    private INFO_TARIF tarif = new();
+    private string messageErreurDate;
+    private List<CreneauDto> les_creneaux_dispo = new();
+    private CreneauDto selectedCreneau;
+
+    private DateTime DateMin => new DateTime(DateTime.Now.Year);
+
+    bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        les_bateaux = await resourceService.Get_info_bateau();
+        les_formules = await resourceService.Get_infos_formule();
+        les_tarifs = await resourceService.Get_info_tarif();
+
+        if (les_formules.Count > 0)
+            formule = les_formules[0];
+        change_prix_and_Creneaux();
+        isLoading = false;
+    }
+
+
+    private void Change_Selection_formule(FORMULE P_formule)
+    {
+        formule = P_formule;
+        change_prix_and_Creneaux();
+    }
+
+    private void SelectCreneau(CreneauDto c)
+    {
+        selectedCreneau = c;
+        demande_rsv.Date_reservation= c.debut;
+        demande_rsv.Fin_reservation = c.fin;
+        StateHasChanged();
+    }
+
+    private bool EstDansSaison(DateTime d)
+    {
+        int md = d.Month * 100 + d.Day;
+        return md >= 515 && md <= 930;
+    }
+
+    private async void change_prix_and_Creneaux()
+    {
+        if (select_id_bateau != 0 && formule.id != 0)
+        {
+            tarif = les_tarifs.FirstOrDefault(t => t.id_bateau == select_id_bateau && t.id_formule == formule.id);
+            if (tarif != null)
+            {
+                demande_rsv.Id_tarif = tarif.id;
+                await OnDateChanged();
+            }
+            else
+            {
+                demande_rsv.Id_tarif = 0;
+            }
+        }
+    }
+
+    private async Task EnvoyerDemande()
+    {
+        messageErreurDate = "";
+
+        if (demande_rsv.Date_reservation == default)
+        {
+            messageErreurDate = localizer["Reservation_Error_NoDate"];
+            return;
+        }
+
+        if (!EstDansSaison(demande_rsv.Date_reservation))
+        {
+            messageErreurDate = localizer["Reservation_Error_Season"];
+            return;
+        }
+
+        if (selectedCreneau == null)
+        {
+            messageErreurDate = localizer["Reservation_Error_NoSlot"];
+            return;
+        }
+        demande_rsv.Date_reservation = selectedCreneau.debut;
+        demande_rsv.Fin_reservation = selectedCreneau.fin;
+
+
+
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            var reel_demande = new DEMANDE_RESERVATION
+                {
+                    Id_utilisateur = Guid.Parse(user.Claims.FirstOrDefault(n => n.Type == ClaimTypes.NameIdentifier)?.Value),
+                    Id_tarif = demande_rsv.Id_tarif,
+                    Debut_reservation = demande_rsv.Date_reservation,
+                    Fin_reservation = demande_rsv.Fin_reservation
+                };
+            var res = await resourceService.Add_Demande_Reservation(reel_demande);
+            if (res != null)
+            {
+                messageErreurDate = localizer["Reservation_Success"];
+                StateHasChanged();
+                await Task.Delay(2500);
+
+                // Redirection vers la page des réservations
+                nav.NavigateTo("/mes-reservations");
+            }
+            else messageErreurDate = localizer["Reservation_Error_Network"];
+        }
+       
+
+
+    }
+
+    private async Task OnDateChanged()
+    {
+        if (select_id_bateau != 0 && formule != null && EstDansSaison(demande_rsv.Date_reservation))
+        {
+            var creneaux_info = new CRENEAU
+            {
+                id_bateau = select_id_bateau,
+                date_choisis = demande_rsv.Date_reservation,
+                dureeHeure = formule.temps
+            };
+
+            les_creneaux_dispo = await resourceService.Get_All_Creneaux_bat_and_id(creneaux_info);
+            StateHasChanged();
+        }
+        else
+        {
+            les_creneaux_dispo = new List<CreneauDto>();
+        }
+    }
+}

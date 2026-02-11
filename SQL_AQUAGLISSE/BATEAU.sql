@@ -1,0 +1,9 @@
+﻿CREATE TABLE [dbo].[BATEAU]
+(
+	[Id] INT NOT NULL PRIMARY KEY IDENTITY(1,1),
+	[Nom] VARCHAR(100) NOT NULL,
+	[Taille] Decimal(10,2),
+	[Type] VARCHAR(100) NULL,
+	[Place] INT NOT NULL,
+	[Image] VARCHAR(250)
+)

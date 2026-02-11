@@ -1,0 +1,118 @@
+﻿@page "/inscription"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@inject IWebHostEnvironment Env
+@inject ResourceService resourceService
+@inject NavigationManager nav
+@inject IStringLocalizer<Resource> localizer
+<PageTitle>Inscription</PageTitle>
+<div class="inscription-container">
+    <div class="inscription-box inscription-horizontal">
+
+        <div class="inscription-left">
+            <h2 class="inscription-title">@localizer["Register_Title"]</h2>
+            <p class="inscription-subtitle">
+                @localizer["Register_Subtitle"]
+            </p>
+            <ul class="inscription-benefits">
+                <li>@localizer["Register_Benefit_1"]</li>
+                <li>@localizer["Register_Benefit_2"]</li>
+                <li>@localizer["Register_Benefit_3"]</li>
+            </ul>
+            <label style="color:red">@localizer["Register_Required_Fields"]</label>
+        </div>
+
+        <div class="inscription-right">
+            <EditForm Model="user" OnValidSubmit="inscription">
+                <DataAnnotationsValidator />
+                <div class="form-group">
+                    <label>
+                        * @localizer["Register_Username_Label"]</label>
+                    <InputText class="form-control" placeholder="@localizer["Register_Username_Label"]" @bind-Value="user.username" />
+                    <ValidationMessage For="@(() => user.username)" class="validation-message" />
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        * Email</label>
+                    <InputText class="form-control" placeholder="@localizer["Register_Email_Placeholder"]" @bind-Value="user.email" />
+                    <ValidationMessage For="@(() => user.email)" class="validation-message" />
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        * @localizer["Login_Password_Label"]
+                    </label>
+                    <InputText type="password" class="form-control" placeholder="@localizer["Login_Password_Label"]" @bind-Value="user.password" />
+                    <ValidationMessage For="@(() => user.password)" class="validation-message" />
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        * @localizer["Register_ConfirmPassword_Label"]
+                    </label>
+                    <InputText type="password" class="form-control" placeholder="@localizer["Register_ConfirmPassword_Label"]" @bind-Value="user.confirme_password" />
+                    <ValidationMessage For="@(() => user.confirme_password)" class="validation-message" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>
+                            * @localizer["Register_LastName_Label"]</label>
+                        <InputText class="form-control" placeholder="@localizer["Register_LastName_Placeholder"]" @bind-Value="user.nom" />
+                        <ValidationMessage For="@(() => user.nom)" class="validation-message" />
+                    </div>
+
+                    <div class="form-group half">
+                        <label>
+                            * @localizer["Register_FirstName_Label"]</label>
+                        <InputText class="form-control" placeholder="@localizer["Register_FirstName_Placeholder"]" @bind-Value="user.prenom" />
+                        <ValidationMessage For="@(() => user.prenom)" class="validation-message" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        * @localizer["Register_Phone_Label"]</label>
+                    <InputText type="tel" class="form-control" placeholder="06 12 34 56 78" @bind-Value="user.numero" />
+                    <ValidationMessage For="@(() => user.numero)" class="validation-message" />
+                </div>
+                <button type="submit" class="btn-primary">
+                    @localizer["Register_Submit_Button"]</button>
+
+                <div class="navlink-container">
+                    <a href="/login">@localizer["Register_AlreadyAccount"]</a>
+                </div>
+
+            </EditForm>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private INSCRIPTION_BLAZOR user { get; set; } = new();
+
+    private async Task inscription()
+    {
+        var inscription = new AJOUTE_USER
+            {
+                email = user.email,
+                numero = user.numero,
+                nom = user.nom,
+                prenom = user.prenom,
+                password = user.password,
+                username = user.username
+            };
+        var res = await resourceService.Add_User(inscription);
+        if (res != null)
+        {
+            nav.NavigateTo("/login");
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("alert", localizer["Register_Error"]);
+        }
+    }
+
+}

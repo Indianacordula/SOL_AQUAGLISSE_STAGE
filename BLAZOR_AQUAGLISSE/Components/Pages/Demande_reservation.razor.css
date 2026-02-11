@@ -1,0 +1,229 @@
+﻿/* =========================================== */
+/*                 KEYFRAMES                    */
+/* =========================================== */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 194, 255, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(0, 194, 255, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 194, 255, 0);
+    }
+}
+
+@keyframes selectPulse {
+    0% {
+        box-shadow: 0 4px 20px rgba(46, 204, 113, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 4px 30px rgba(46, 204, 113, 0.5);
+    }
+
+    100% {
+        box-shadow: 0 4px 20px rgba(46, 204, 113, 0.3);
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+/* =========================================== */
+/*               MEDIA QUERIES                 */
+/* =========================================== */
+
+@media (max-width: 1200px) {
+    .reservation-wrapper {
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    .reservation-recap {
+        width: 280px;
+    }
+
+    .reservation-container {
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .reservation-wrapper {
+        flex-direction: column;
+        padding: 1.5rem;
+        gap: 2rem;
+    }
+
+    .reservation-recap {
+        width: 100%;
+        position: static;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .reservation-container {
+        max-width: 600px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .formule-buttons {
+        flex-direction: column;
+    }
+
+    .formule-btn {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .reservation-wrapper {
+        padding: 1rem;
+    }
+
+    .reservation-container,
+    .reservation-recap {
+        padding: 1.5rem;
+    }
+
+    .reservation-title {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section {
+        margin-bottom: 2rem;
+    }
+
+    .formule-btn {
+        padding: 1rem;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        padding: 1rem 1.5rem;
+        font-size: 1.1rem;
+        margin-top: 1.5rem;
+    }
+
+    .creneaux-box {
+        max-height: 180px;
+    }
+}
+
+@media (max-width: 480px) {
+    .reservation-wrapper {
+        padding: 0.5rem;
+    }
+
+    .reservation-container,
+    .reservation-recap {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+
+    .reservation-title {
+        font-size: 1.6rem;
+    }
+
+    .reservation-recap h3 {
+        font-size: 1.3rem;
+    }
+
+    .prix-label {
+        font-size: 1.1rem;
+        padding: 0.8rem;
+    }
+
+    .formule-buttons {
+        gap: 0.5rem;
+    }
+
+    .creneau-item {
+        padding: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .date-hint {
+        font-size: 0.85rem;
+        padding: 0.6rem;
+    }
+}
+
+@media (max-height: 700px) and (orientation: landscape) {
+    .reservation-wrapper {
+        min-height: auto;
+        padding: 1rem;
+    }
+
+    .creneaux-box {
+        max-height: 150px;
+    }
+
+    .reservation-recap {
+        position: static;
+    }
+}
+
+/* Support des préférences de réduction de mouvement */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reservation-recap:hover,
+    .formule-btn:hover,
+    .creneau-item:hover,
+    .btn-primary:hover {
+        transform: none;
+    }
+
+    .prix-label,
+    .creneau-item.selected {
+        animation: none;
+    }
+}
+
+/* Mode sombre forcé (si jamais le thème change) */
+@media (prefers-color-scheme: dark) {
+    .reservation-wrapper {
+        background: linear-gradient(135deg, #0A1A2F 0%, #071220 100%);
+    }
+
+    .reservation-container,
+    .reservation-recap {
+        border-color: rgba(0, 194, 255, 0.2);
+    }
+}

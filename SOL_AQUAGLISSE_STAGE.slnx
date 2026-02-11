@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="API_AQUAGLISSE/API_AQUAGLISSE.csproj" Id="7f424b88-4547-462f-8f26-4ca0a3694ce5" />
+  <Project Path="API_CLIENT/API_CLIENT.csproj" Id="c38bed83-de4f-4fd2-9445-6fea3ddc7587" />
+  <Project Path="BLAZOR_AQUAGLISSE/BLAZOR_AQUAGLISSE.csproj" />
+  <Project Path="LIB_AQUAGLISSE/LIB_AQUAGLISSE.csproj" Id="5a2626dd-c93b-4417-bf99-48e99632c98f" />
+  <Project Path="SQL_AQUAGLISSE/SQL_AQUAGLISSE.sqlproj" Id="f4d2f43d-d70c-45fc-9bf0-be24c3ff539d">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

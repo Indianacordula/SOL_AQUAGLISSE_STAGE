@@ -1,0 +1,15 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager nav
+
+<div class="page-background">
+    <!-- Navbar fixée dans un container -->
+    <div class="navbar-fixed">
+        <NavMenu />
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+            @Body
+
+    </main>
+</div>

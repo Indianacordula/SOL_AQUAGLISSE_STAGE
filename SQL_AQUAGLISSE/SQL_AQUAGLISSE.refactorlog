@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Operations Version="1.0" xmlns="http://schemas.microsoft.com/sqlserver/dac/Serialization/2012/02">
+  <Operation Name="Rename Refactor" Key="dfaa8535-aaa9-44ed-a6d2-e0fb7c5cf87e" ChangeDateTime="01/21/2026 15:06:39">
+    <Property Name="ElementName" Value="[dbo].[FK_TARIF_ToTable]" />
+    <Property Name="ElementType" Value="SqlForeignKeyConstraint" />
+    <Property Name="ParentElementName" Value="[dbo].[TARIF]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="[FK_TARIF_BATEAU]" />
+  </Operation>
+</Operations>

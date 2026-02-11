@@ -1,0 +1,27 @@
+/* Assurer que page-background prend tout l'écran */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+/* Fond de page */
+.page-background {
+    min-height: 100vh;
+    background-color: #0f172a;
+    background-image: linear-gradient(to bottom, #0f172a, #1e293b);
+    color: white;
+}
+
+.navbar-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.main-content {
+    padding-top: 70px; /* ajuster selon la hauteur de ta navbar */
+    min-height: calc(100vh - 70px);
+}
+

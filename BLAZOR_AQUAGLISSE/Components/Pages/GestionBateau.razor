@@ -1,0 +1,396 @@
+﻿@page "/gestion-bateau"
+@rendermode InteractiveServer
+@inject ResourceService resourceService
+@inject IJSRuntime JS
+@inject IWebHostEnvironment Env
+@attribute [Authorize(Roles = "True")]
+<PageTitle>Gestion Reservation</PageTitle>
+<div class="gestion-container">
+    <div class="page-header">
+        <h3 class="page-title">🚤 Gestion des Bateaux</h3>
+        <button class="btn btn-primary" @onclick="OpenAddModal">
+            <span class="btn-icon">➕</span> Ajouter un bateau
+        </button>
+    </div>
+
+    <!-- Section Bateaux -->
+    <div class="card-section">
+        <h4 class="section-title">Liste des Bateaux</h4>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Taille</th>
+                        <th>Type</th>
+                        <th>Places</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bateau in les_bateaux)
+                    {
+                        <tr>
+                            <td class="cell-id">@bateau.id</td>
+                            <td class="cell-bold">@bateau.nom</td>
+                            <td>@bateau.taille m</td>
+                            <td><span class="badge-type">@bateau.type</span></td>
+                            <td><span class="badge-place">@bateau.place places</span></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(bateau.image))
+                                {
+                                    <img src="/images/@bateau.image" class="boat-image" />
+                                }
+                            </td>
+                            <td class="cell-actions">
+                                <button class="btn-action btn-edit" @onclick="() => OpenEditModal(bateau)">
+                                    <span class="action-icon">✏️</span> Modifier
+                                </button>
+                                <button class="btn-action btn-delete" @onclick="() => DeleteBateau(bateau.id)">
+                                    <span class="action-icon">🗑</span> Supprimer
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Section Tarifs -->
+    <div class="card-section">
+        <h4 class="section-title">Tarifs des Bateaux</h4>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nom du bateau</th>
+                        <th>Prix</th>
+                        <th>Formule</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tarif in les_tarifs)
+                    {
+                        <tr>
+                            <td class="cell-bold">@tarif.nom</td>
+                            <td class="cell-price">@tarif.prix €</td>
+                            <td><span class="badge-formule">@tarif.libelle</span></td>
+                            <td>
+                                <button class="btn-action btn-delete" @onclick="() => DeleteTarif(tarif.id)">
+                                    <span class="action-icon">🗑</span> Supprimer
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Formulaire Ajout Tarif -->
+    <div class="card-section">
+        <h4 class="section-title">Ajouter un Tarif</h4>
+        <div class="form-container">
+            <EditForm Model="add_tarif" OnValidSubmit="Ajoute_Tarif" FormName="tarif_add">
+                <DataAnnotationsValidator />
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Prix (€)</label>
+                        <InputNumber @bind-Value="add_tarif.Prix" placeholder="0" class="form-input" />
+                        <ValidationMessage For="() => add_tarif.Prix" class="validation-message" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Bateau</label>
+                        <InputSelect @bind-Value="add_tarif.Id_bateau" class="form-input">
+                            <option value="">-- Choisir un bateau --</option>
+                            @foreach (var bat in les_bateaux)
+                            {
+                                <option value="@bat.id">@bat.nom</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => add_tarif.Id_bateau" class="validation-message" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Formule</label>
+                        <InputSelect @bind-Value="add_tarif.Id_formule" class="form-input">
+                            <option value="">-- Choisir une formule --</option>
+                            @foreach (var formule in les_formules)
+                            {
+                                <option value="@formule.id">@formule.libelle (@formule.carburant)</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => add_tarif.Id_formule" class="validation-message" />
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn-submit">
+                            <span class="btn-icon">➕</span> Ajouter le tarif
+                        </button>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajout/Modification Bateau -->
+@if (showModal)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(isEdit ? "✏️ Modifier un bateau" : "➕ Ajouter un bateau")</h5>
+                    <button class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-description">
+                        @(isEdit
+                                            ? "Modifiez les informations du bateau sélectionné."
+                                            : "Renseignez les informations pour ajouter un nouveau bateau.")
+                    </p>
+
+                    <div class="form-grid modal-form">
+                        <div class="form-group">
+                            <label class="form-label">Nom du bateau</label>
+                            <input class="form-input"
+                                   placeholder="Ex : Black Pearl"
+                                   @bind="currentBateau.nom" />
+                            <small class="form-hint">Nom affiché pour les clients</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Type de bateau</label>
+                            <input class="form-input"
+                                   placeholder="Ex : Yacht, Zodiac, Voilier..."
+                                   @bind="currentBateau.type" />
+                            <small class="form-hint">Type ou catégorie du bateau</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Taille (mètres)</label>
+                            <input type="number"
+                                   class="form-input"
+                                   placeholder="Ex : 12"
+                                   @bind="currentBateau.taille" />
+                            <small class="form-hint">Longueur du bateau</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Nombre de places</label>
+                            <input type="number"
+                                   class="form-input"
+                                   placeholder="Ex : 8"
+                                   @bind="currentBateau.place" />
+                            <small class="form-hint">Capacité maximale</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Image du bateau</label>
+                            <InputFile OnChange="UploadImage" class="form-input-file" />
+                            @if (!string.IsNullOrEmpty(currentBateau.image))
+                            {
+                                <div class="file-selected">
+                                    <span class="file-icon">📷</span>
+                                    Image sélectionnée : @currentBateau.image
+                                </div>
+                            }
+                            <small class="form-hint">Formats acceptés : JPG, PNG, WebP</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseModal">Annuler</button>
+                    <button class="btn btn-primary" @onclick="SaveBateau">
+                        <span class="btn-icon">💾</span> Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // Le code C# reste identique
+    private List<BATEAU> les_bateaux = new();
+    private bool showModal = false;
+    private bool isEdit = false;
+    private BATEAU currentBateau = new();
+    private List<INFO_TARIF> les_tarifs = new();
+    private TARIF_BLAZOR add_tarif = new();
+    private List<FORMULE> les_formules = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        les_formules = await resourceService.Get_infos_formule();
+        await ReloadBateaux();
+        await ReloadTarifs();
+    }
+
+    async Task ReloadBateaux()
+    {
+        try
+        {
+            les_bateaux = await resourceService.Get_info_bateau();
+        }
+        catch
+        {
+            les_bateaux = new();
+        }
+    }
+
+    async Task ReloadTarifs()
+    {
+        try
+        {
+            les_tarifs = await resourceService.Get_info_tarif();
+        }
+        catch
+        {
+            les_tarifs = new();
+        }
+    }
+
+    void OpenAddModal()
+    {
+        currentBateau = new BATEAU();
+        isEdit = false;
+        showModal = true;
+    }
+
+    void OpenEditModal(BATEAU bateau)
+    {
+        currentBateau = new BATEAU
+        {
+            id = bateau.id,
+            nom = bateau.nom,
+            taille = bateau.taille,
+            type = bateau.type,
+            place = bateau.place,
+            image = bateau.image
+        };
+
+        isEdit = true;
+        showModal = true;
+    }
+
+    async Task SaveBateau()
+    {
+        if (isEdit)
+        {
+            await resourceService.UpdateBateauNom(currentBateau.id, currentBateau.nom);
+            await resourceService.UpdateBateauTaille(currentBateau.id, currentBateau.taille);
+            await resourceService.UpdateBateauType(currentBateau.id, currentBateau.type);
+            await resourceService.UpdateBateauPlace(currentBateau.id, currentBateau.place);
+            await resourceService.UpdateBateauImage(currentBateau.id, currentBateau.image);
+        }
+        else
+        {
+            await resourceService.AddBateau(currentBateau);
+        }
+
+        await ReloadBateaux();
+        CloseModal();
+    }
+
+    async Task DeleteBateau(int id)
+    {
+        bool confirm = await JS.InvokeAsync<bool>(
+            "confirm",
+            "⚠️ Es-tu sûr de vouloir supprimer ce bateau ?"
+        );
+
+        if (!confirm) return;
+
+        try
+        {
+            await resourceService.DeleteBateau(id);
+            await ReloadBateaux();
+        }
+        catch
+        {
+            await JS.InvokeVoidAsync("alert", "❌ Erreur lors de la suppression");
+        }
+    }
+
+    async Task Ajoute_Tarif()
+    {
+        var tarif = new TARIF
+        {
+            Prix = add_tarif.Prix.Value,
+            Id_bateau = add_tarif.Id_bateau.Value,
+            Id_formule = add_tarif.Id_formule.Value
+        };
+
+        try
+        {
+            await resourceService.AddTarif(tarif);
+            await ReloadTarifs();
+        }
+        catch
+        {
+            await JS.InvokeVoidAsync("alert", "❌ Erreur lors de l'ajout (problème serveur)");
+        }
+    }
+
+    async Task DeleteTarif(int id)
+    {
+        bool confirm = await JS.InvokeAsync<bool>(
+            "confirm",
+            "⚠️ Es-tu sûr de vouloir supprimer ce tarif ?"
+        );
+
+        if (!confirm) return;
+
+        try
+        {
+            await resourceService.DeleteTarif(id);
+            await ReloadTarifs();
+        }
+        catch
+        {
+            await JS.InvokeVoidAsync("alert", "❌ Erreur lors de la suppression");
+        }
+    }
+
+    void CloseModal()
+    {
+        showModal = false;
+    }
+
+    async Task UploadImage(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (file == null)
+            return;
+
+        // Sécurité basique
+        var extension = Path.GetExtension(file.Name).ToLower();
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            await JS.InvokeVoidAsync("alert", "❌ Format d'image non autorisé");
+            return;
+        }
+
+        // Nom unique pour éviter les conflits
+        var fileName = $"{Guid.NewGuid()}{extension}";
+        var path = Path.Combine(Env.WebRootPath, "images", fileName);
+
+        await using var stream = new FileStream(path, FileMode.Create);
+        await file.OpenReadStream(5_000_000).CopyToAsync(stream); // 5MB max
+
+        // On stocke UNIQUEMENT le nom en base
+        currentBateau.image = fileName;
+    }
+}
+

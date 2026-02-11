@@ -1,0 +1,122 @@
+﻿@page "/login"
+@using BLAZOR_AQUAGLISSE.Services
+@rendermode InteractiveServer
+@inject AuthService AuthService
+@inject NavigationManager nav
+@inject ResourceService resourceService
+@inject IStringLocalizer<Resource> localizer
+<PageTitle>Connexion</PageTitle>
+<div class="inscription-container">
+    <div class="inscription-box">
+        <h1 class="inscription-title">@localizer["Login_Title"]</h1>
+
+
+        <EditForm Model="compte" OnValidSubmit="connexion_site">
+            <DataAnnotationsValidator />
+            @if (!string.IsNullOrEmpty(messageError))
+            {
+                <p class="text-danger mt-2">@messageError</p>
+            }
+
+
+            <div class="form-group">
+                <label for="username">Email</label>
+                <InputText id="email" class="form-control" placeholder="exemple@gmail.com" @bind-Value="compte.email" />
+                <ValidationMessage For="() => compte.email" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">@localizer["Login_Password_Label"]</label>
+                <InputText id="password" type="password" class="form-control" placeholder="@localizer["Login_Password_Label"]" @bind-Value="compte.password" />
+                <ValidationMessage For="() => compte.password" />
+            </div>
+
+
+
+            <button class="btn btn-primary" type="submit">@localizer["Login_Title"]</button>
+
+
+            <div class="navlink-container">
+                <NavLink href="inscription">@localizer["Login_NoAccount"]</NavLink>
+            </div>
+
+            <div class="navlink-container">
+                <a href="javascript:void(0)" @onclick="() => showForgotPassword = true">
+                    @localizer["ForgotPassword_Link"]
+                </a>
+            </div>
+
+        </EditForm>
+    </div>
+</div>
+
+@if (showForgotPassword)
+{
+    <div class="modal-overlay">
+        <div class="modal-box">
+
+            <h3 style="color:black">
+                @localizer["ForgotPassword_Title"]</h3>
+
+            @if (!string.IsNullOrEmpty(message_info_forgot))
+            {
+                <p style="color:green">@message_info_forgot</p>
+            }
+
+            <div class="form-group">
+                <InputText class="form-control"
+                           placeholder="@localizer["ForgotPassword_Email_Placeholder"]"
+                           @bind-Value="forgotEmail" />
+            </div>
+
+            <button class="btn btn-primary mt-3" @onclick="() => reset_password(forgotEmail)">
+                @localizer["ForgotPassword_Send_Button"]
+            </button>
+
+            <button class="btn btn-secondary mt-3" @onclick="() => showForgotPassword = false">
+                @localizer["ForgotPassword_Cancel_Button"]
+            </button>
+
+        </div>
+    </div>
+}
+
+
+@code {
+    private LOGIN_BLAZOR compte { get; set; } = new();
+    private string messageError = "";
+    private string message_info_forgot = "";
+
+    private bool showForgotPassword = false;
+    private string forgotEmail = "";
+
+    private async Task connexion_site()
+    {
+        var user_login = new LOGIN
+            {
+                email = compte.email,
+                password = compte.password
+            };
+
+        var status = await AuthService.Login(user_login);
+        if (status)
+        {
+            nav.NavigateTo("/", forceLoad: true);
+        }
+        else messageError = localizer["Login_Error_Invalid"];
+
+    }
+
+    private async Task reset_password(string email)
+    {
+        var res = await resourceService.ForgotPassword(email);
+        if (res == null)
+        {
+            message_info_forgot = localizer["email_not_exists"];
+            return;
+        }
+
+        message_info_forgot = localizer["reset_email_sent"];
+
+    }
+}

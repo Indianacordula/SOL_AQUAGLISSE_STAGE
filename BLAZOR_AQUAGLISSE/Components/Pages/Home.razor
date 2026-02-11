@@ -1,0 +1,258 @@
+﻿@page "/"
+@inject ResourceService resourceService
+@rendermode InteractiveServer
+@inject IStringLocalizer<Resource> localizer
+<PageTitle>Accueil</PageTitle>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Anton&display=swap" rel="stylesheet">
+
+<div class="hero-container">
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="video/bateau_fond.mp4" type="video/mp4" />
+        Votre navigateur ne supporte pas la vidéo HTML5.
+    </video>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+        <div class="hero-title">@localizer["Home_Hero_Title"]</div>
+        <div class="hero-text">
+            @localizer["Home_Hero_Text"]
+        </div>
+
+        <button class="hero-button">
+            📞 07 77 23 73 87
+        </button>
+    </div>
+</div>
+
+<section class="location-section" id="location">
+    <h2 class="location-title">
+        @localizer["Location_Title"]</h2>
+    <p class="location-warning">@localizer["Location_Warning"]</p>
+
+    <div class="boats-container">
+
+        <!-- BATEAU 1 -->
+        @foreach(var bateau in les_bateaux)
+        {
+            <div class="boat-card">
+                <div class="boat-img-wrapper">
+
+                    <img src="images/@bateau.image" alt="Bateau 1" class="boat-img" />
+                    <span class="boat-capacity">@bateau.place places (max)</span>
+                    <span class="boat-capaciti">@bateau.type</span>
+                </div>
+
+                <div class="boat-info">
+                    <h3 class="boat-name">@bateau.nom <i>(@bateau.taille m) </i></h3>
+                    
+                    <p class="boat-desc">
+                        @localizer["Location_Boat_Desc"]
+                    </p>
+
+                    <div class="boat-formules">
+
+                        <h4 class="formule-title">@localizer["Location_Formules_Title"]</h4>
+                        @foreach (var tarif in les_infos_tarifs.Where(t => t.id_bateau == bateau.id).OrderBy(t => t.temps))
+                        {
+                            <div class="formule">
+
+                                <span class="formule-duration">@tarif.libelle</span>
+                                <span class="formule-price">@tarif.prix€</span>
+                                <span class="formule-carburant">@(tarif.carburant? localizer["Location_Carburant_Inclus"] : localizer["Location_Carburant_Payant"])</span>
+                            </div>
+                        }
+
+                        <p class="carburant-legend">
+                            @localizer["Location_Carburant_Legend"]
+                        </p>
+
+                    </div>
+
+
+                    <button class="reserve-btn"
+                            @onclick="() => demande_reservationCliked(bateau.id)">
+                        @localizer["Location_Reserve_Button"]
+                    </button>
+
+                </div>
+            </div>
+        }
+        
+
+      
+
+    </div>
+</section>
+
+<section class="animals-section" id="animal_2">
+    <div class="parallax-title">
+        <h2 class="parallax-content">@localizer["Animals_Title"]</h2>
+    </div>
+
+
+    <p class="animals-intro">
+        <strong>
+            @localizer["Animals_Intro"]
+        </strong>
+    </p>
+
+    <div class="animals-container">
+
+        <!-- DAUPHINS -->
+        <div class="animal-card">
+            <div class="animal-img-wrapper">
+                <img src="images/dauphin.jpg" alt="Dauphins" class="animal-img" />
+                <div class="animal-overlay">
+                    <h3 class="animal-name">@localizer["Animals_Dolphins_Title"]</h3>
+                </div>
+            </div>
+            <p class="animal-desc">
+                @localizer["Animals_Dolphins_Desc"]
+            </p>
+        </div>
+
+        <!-- TAUREAUX SAUVAGES -->
+        <div class="animal-card">
+            <div class="animal-img-wrapper">
+                <img src="images/taureaux.jpg" alt="Taureaux sauvages" class="animal-img" />
+                <div class="animal-overlay">
+                    <h3 class="animal-name">@localizer["Animals_Bulls_Title"]</h3>
+                </div>
+            </div>
+            <p class="animal-desc">
+                @localizer["Animals_Bulls_Desc"]
+            </p>
+        </div>
+
+        <!-- PAYSAGES -->
+        <div class="animal-card">
+            <div class="animal-img-wrapper">
+                <img src="images/petit_rhone.jpg" alt="Paysages du Petit Rhône" class="animal-img" />
+                <div class="animal-overlay">
+                    <h3 class="animal-name">@localizer["Animals_Landscapes_Title"]</h3>
+                </div>
+            </div>
+            <p class="animal-desc">
+                @localizer["Animals_Landscapes_Desc"]
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section class="partners-section" id="partenaires">
+    <h2 class="partners-title">@localizer["Partners_Title"]</h2>
+
+    <p class="partners-subtitle">
+        @localizer["Partners_Subtitle"]
+    </p>
+    <!-- BOX VIDEO AJOUTÉE ICI --> 
+    <div  class="bouee-video-box">
+       <a href="https://aquaglisse.fr/">
+            <img src="images/partenaires/_cards_photos.jpg" class="bouee-video" />
+       </a>
+    </div>
+    <div class="partners-box">
+        <div class="partners-container">
+            <a href="https://camarguenautiqueclub.com/">
+                <img src="images/partenaires/_sponsors_camargue_nautique_club.png" alt="Partenaire 1" class="partner-logo" />
+            </a>
+            <a href="https://www.camargue.fr/site/nauti-sports/charavoile.html">
+                <img src="images/partenaires/_sponsors_char_a_voile.png" alt="Partenaire 2" class="partner-logo" />
+            </a>
+            <a href="https://bateau-camargue.com/">
+                <img src="images/partenaires/_sponsors_le_camargue.jpg" alt="Partenaire 3" class="partner-logo" />
+            </a>
+            <a href="https://www.saintesmaries.com/">
+                <img src="images/partenaires/_sponsors_office_tourisme.jpg" alt="Partenaire 4" class="partner-logo" />
+            </a>
+            <a href="https://portgardiancamargue.fr/">
+                <img src="images/partenaires/_sponsors_port_gardian.png" alt="Partenaire 5" class="partner-logo" />
+            </a>
+            <a href="https://lesquatremaries.fr/">
+                <img src="images/partenaires/_sponsors_quatre_marie.png" alt="Partenaire 6" class="partner-logo" />
+            </a>
+            <a href="https://www.maximusorg.com/">
+                <img src="images/partenaires/_sponsors_trott_camargue.png" alt="Partenaire 7" class="partner-logo" />
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="map-section" id="map">
+    <h2 class="map-title">
+        @localizer["Map_Title"]
+    </h2>
+
+    <p class="map-subtitle">
+        @localizer["Map_Subtitle"]
+    </p>
+
+    <div class="map-container">
+        <iframe class="google-map"
+                src="https://maps.google.com/maps?hl=fr&q=43.44766071074899,4.4218599330698085&ll=43.44766071074899,4.4218599330698085&z=15&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+
+
+
+
+        <!-- Bouton itinéraire SUR la carte -->
+        <button class="map-direction-btn" @onclick="OpenItinerary">
+            🧭 Itinéraire depuis ma position
+        </button>
+    </div>
+</section>
+
+
+
+
+
+
+@inject NavigationManager nav
+@inject IJSRuntime JS
+
+
+
+@code {
+    private INFO_TARIF info = new();
+    private List<INFO_TARIF> les_infos_tarifs = new();
+    private List<BATEAU> les_bateaux = new();
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var uri = new Uri(nav.Uri);
+            var hash = uri.Fragment; // ex: #location
+
+            if (!string.IsNullOrEmpty(hash))
+            {
+                await JS.InvokeVoidAsync("scrollToSection", hash.TrimStart('#'));
+            }
+        }
+    }
+
+    private async Task OpenItinerary()
+    {
+        var latitude = "43.44766071074899";
+        var longitude = "4.4218599330698085";
+
+        var url = $"https://www.google.com/maps/dir/?api=1&destination={latitude},{longitude}&travelmode=driving";
+
+        await JS.InvokeVoidAsync("open", url, "_blank");
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        les_bateaux = await resourceService.Get_info_bateau();
+        les_infos_tarifs = await resourceService.Get_info_tarif();
+    }
+
+    private void demande_reservationCliked(int P_Id)
+    {
+        nav.NavigateTo($"/demande-reservation/{P_Id}");
+    }
+}

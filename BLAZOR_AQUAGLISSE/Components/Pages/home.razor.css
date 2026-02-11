@@ -545,3 +545,21 @@
         font-size: 0.9rem;
     }
 }
+
+.payment-info {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid #FFD700;
+    padding: 12px 16px;
+    margin: 20px auto; /* <-- centre le bloc horizontalement */
+    font-weight: 600;
+    color: #FFD700;
+    border-radius: 8px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center; /* centre verticalement si icône et texte */
+    gap: 10px;
+    width: fit-content; /* le bloc s'adapte au contenu */
+}
+
+
+

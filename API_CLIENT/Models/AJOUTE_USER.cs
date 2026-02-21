@@ -12,7 +12,5 @@ namespace API_CLIENT.Models
         public string nom { get; set; }
         public string prenom { get; set; }
         public string numero { get; set; }
-
-        public string photos_permis { get; set; }
     }
 }

@@ -12,7 +12,5 @@ namespace LIB_AQUAGLISSE.Models
         public string Nom { get; set; }
         public string Prenom { get; set; }
         public string Numero { get; set; }
-
-        public string Photos_permis {  get; set; }
     }
 }

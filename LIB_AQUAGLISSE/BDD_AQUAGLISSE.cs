@@ -356,9 +356,9 @@ public class BDD_AQUAGLISSE
         if (user == 1) return null;
 
         var Info_securite = CRYPTO.Genere_Hash_Sel(P_User.Password);
-        SQL = "INSERT INTO UTILISATEUR (Username, Hash, Sel, Role, Email, Nom, Prenom, Numero, Photo_permis) " +
+        SQL = "INSERT INTO UTILISATEUR (Username, Hash, Sel, Role, Email, Nom, Prenom, Numero) " +
                   "OUTPUT Inserted.* " +
-                  "VALUES (@USERNAME, @HASH, @SEL, @ROLE, @EMAIL, @NOM, @PRENOM, @NUMERO, @PHOTO_PERMIS)";
+                  "VALUES (@USERNAME, @HASH, @SEL, @ROLE, @EMAIL, @NOM, @PRENOM, @NUMERO)";
         var Utilisateur = await la_base.QueryFirstOrDefaultAsync<UTILISATEUR>(SQL, new
         {
             USERNAME = P_User.Username,
@@ -369,7 +369,6 @@ public class BDD_AQUAGLISSE
             NOM = P_User.Nom,
             PRENOM = P_User.Prenom,
             NUMERO = P_User.Numero, 
-            PHOTO_PERMIS = P_User.Photos_permis
 
         });
         return new UTILISATEUR_DTO()

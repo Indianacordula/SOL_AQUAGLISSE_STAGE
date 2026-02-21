@@ -43,6 +43,4 @@ public class INSCRIPTION_BLAZOR
         ErrorMessage = "Numéro invalide. Format accepté : 06 12 34 56 78 ou +33612345678")]
     public string numero { get; set; }
 
-    [MaxLength(255, ErrorMessage = "Le nom du fichier est trop long")]
-    public string photo_permis { get; set; }
 }

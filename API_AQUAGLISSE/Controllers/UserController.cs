@@ -48,6 +48,17 @@ namespace API_AQUAGLISSE.Controllers
 
             reponse.RefreshToken = token.RefreshToken.Token;
 
+            // Créer cookie pour AccessToken
+            Response.Cookies.Append("access_token", token.AccessToken, new CookieOptions
+            {
+                HttpOnly = false,
+                Secure = true,
+                SameSite = SameSiteMode.None,
+                Expires = DateTime.UtcNow.AddMinutes(15),
+                Path = "/"
+            });
+
+            // Créer cookie pour RefreshToken
             Response.Cookies.Append("refreshtoken", token.RefreshToken.Token, new CookieOptions
             {
                 HttpOnly = true,
@@ -71,34 +82,37 @@ namespace API_AQUAGLISSE.Controllers
         {
             AuthReponse reponse = new AuthReponse();
 
-            // Récupération du refresh token envoyé par le client (ici via cookie)
             var refreshToken = Request.Cookies["refreshtoken"];
             if (string.IsNullOrEmpty(refreshToken))
                 return BadRequest();
 
-            // Vérification que le refresh token existe, est actif et non expiré
             var isValid = await _la_base.IsRefreshTokenValid(refreshToken);
             if (!isValid)
                 return BadRequest();
 
-            // Récupération de l'utilisateur lié à ce refresh token
             var currentUser = await _la_base.GetUserByToken(refreshToken);
-            if (currentUser == null)
-                return BadRequest();
-            
-            if (!currentUser.Enabled)
+            if (currentUser == null || !currentUser.Enabled)
             {
                 await _la_base.DisableUserToken(refreshToken);
                 return BadRequest();
             }
 
-            // Génération d'un nouveau couple AccessToken + RefreshToken
             var token = _tokenProvider.GenerateToken(currentUser);
 
             reponse.AccessToken = token.AccessToken;
-
             reponse.RefreshToken = token.RefreshToken.Token;
 
+            // Cookie AccessToken
+            Response.Cookies.Append("access_token", token.AccessToken, new CookieOptions
+            {
+                HttpOnly = false,
+                Secure = true,
+                SameSite = SameSiteMode.None,
+                Expires = DateTime.UtcNow.AddMinutes(15),
+                Path = "/"
+            });
+
+            // Cookie RefreshToken
             Response.Cookies.Append("refreshtoken", token.RefreshToken.Token, new CookieOptions
             {
                 HttpOnly = true,
@@ -108,11 +122,8 @@ namespace API_AQUAGLISSE.Controllers
                 Path = "/"
             });
 
-
-            // Rotation du refresh token : l'ancien est invalidé
+            // Rotation du refresh token
             await _la_base.DisableUserToken(refreshToken);
-
-            // Le nouveau refresh token est stocké en base
             await _la_base.InsertRefreshToken(token.RefreshToken, currentUser.Guid);
 
             return Ok(reponse);
@@ -122,14 +133,13 @@ namespace API_AQUAGLISSE.Controllers
         [HttpPost("logout")]
         public async Task<ActionResult> Logout()
         {
-            // Récupération du refresh token du client
             var refreshToken = Request.Cookies["refreshtoken"];
-
-            // Si présent, on le désactive en base pour empêcher toute réutilisation
             if (refreshToken != null)
                 await _la_base.DisableUserToken(refreshToken);
 
-            // Le client devra supprimer son cookie côté front
+            Response.Cookies.Delete("access_token");
+            Response.Cookies.Delete("refreshtoken");
+
             return Ok();
         }
 

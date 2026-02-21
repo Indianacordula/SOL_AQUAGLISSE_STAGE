@@ -33,6 +33,19 @@ namespace API_AQUAGLISSE
 
             builder.Services.AddAuthorization();
 
+            var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: MyAllowSpecificOrigins,
+                                  policy =>
+                                  {
+                                      policy.WithOrigins("https://aquaglisse-ana5bte6g8c7cjfm.francecentral-01.azurewebsites.net") // <- URL de ton Blazor
+                                            .AllowAnyHeader()
+                                            .AllowAnyMethod()
+                                            .AllowCredentials(); // nécessaire si tu passes des cookies ou JWT
+                                  });
+            });
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(opt =>
                 {
@@ -68,7 +81,7 @@ namespace API_AQUAGLISSE
 
             app.UseHttpsRedirection();
 
-
+            app.UseCors(MyAllowSpecificOrigins);
             app.UseAuthentication();
             app.UseAuthorization();
 

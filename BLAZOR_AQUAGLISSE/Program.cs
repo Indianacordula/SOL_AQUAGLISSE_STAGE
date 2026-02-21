@@ -13,78 +13,77 @@ namespace BLAZOR_AQUAGLISSE
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.AddLocalization();
-            builder.Services.AddControllers();  
-            // Add services to the container.
+            builder.Services.AddControllers();
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
             builder.Services.AddScoped<CookieService>();
             builder.Services.AddScoped<AccessTokenService>();
             builder.Services.AddScoped<AuthService>();
+
+            // ? UN SEUL CookieContainer partagé entre les deux HttpClient
+            var cookieContainer = new CookieContainer();
+
             builder.Services.AddHttpClient<AuthService>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7068");
+                var apiUrl = builder.Configuration["ApiSettings:ApiBaseUrl"];
+                client.BaseAddress = new Uri(apiUrl);
             })
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
             {
                 UseCookies = true,
-                CookieContainer = new CookieContainer()
+                CookieContainer = cookieContainer  // ? partagé
             });
 
             builder.Services.AddScoped<APIService>();
             builder.Services.AddHttpClient<APIService>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7068");
+                var apiUrl = builder.Configuration["ApiSettings:ApiBaseUrl"];
+                client.BaseAddress = new Uri(apiUrl);
             })
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
             {
                 UseCookies = true,
-                CookieContainer = new CookieContainer()
+                CookieContainer = cookieContainer  // ? le même
             });
 
             builder.Services.AddScoped<ResourceService>();
-
             builder.Services.AddAuthorization();
             builder.Services.AddAuthentication().AddScheme<CustomOption, JWTAuthentificationHandler>(
                     "JWTAuth", options => { }
                 );
             builder.Services.AddScoped<JWTAuthenticationStateProvider>();
             builder.Services.AddScoped<AuthenticationStateProvider, JWTAuthenticationStateProvider>();
-            builder.Services.AddCascadingAuthenticationState(); 
+            builder.Services.AddCascadingAuthenticationState();
+
             var app = builder.Build();
 
-            string[] supportedCultures = ["fr-FR","en-US", "de-CH"];
+            string[] supportedCultures = ["fr-FR", "en-US", "de-CH"];
             var localizationOptions = new RequestLocalizationOptions()
                 .SetDefaultCulture(supportedCultures[0])
                 .AddSupportedCultures(supportedCultures)
                 .AddSupportedUICultures(supportedCultures);
 
             app.UseRequestLocalization(localizationOptions);
-            // Configure the HTTP request pipeline.
+
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
-            app.UseStaticFiles();   
+
+            app.UseStaticFiles();
             app.MapStaticAssets();
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseHttpsRedirection();
-
             app.UseAntiforgery();
-            
             app.UseAuthentication();
             app.UseAuthorization();
-
-  
-
             app.MapControllers();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 
             app.Run();
-
         }
     }
 }
